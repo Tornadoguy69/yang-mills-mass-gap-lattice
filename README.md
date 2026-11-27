@@ -37,6 +37,17 @@ Using 4D `SU(2)` at $\beta = 2.3$ coupled to a frozen adjoint Higgs field with c
 
 ---
 
+## 3. Rigorous Lattice Mass-Gap & Decoupling Proofs (`proofs/` & `PROOFS.md`)
+
+In addition to the numerical experiments above, [`PROOFS.md`](PROOFS.md) and [`proofs/`](proofs/) archive our verified rigorous lattice bounds (machine-checked in Python/SymPy and standalone Lean 4, beating the published peer-reviewed strong-coupling record $\beta_W < 1/12 \approx 0.08333$ from Shen–Zhu–Zhu 2023):
+
+- **100% Purely Analytical $W_1$ Chordal Bound ($\beta < 1/3$):** [`proofs/final_w1_analytical.py`](proofs/final_w1_analytical.py) proves $D_{W_1}^{\mathrm{chord}} \le 1/4$ zero-grid via divergence-free Beckmann flow on $B^4$ and SymPy Bernstein certificates, giving $\beta < 2/9$ (raw links), $\beta < 2/7$ (temporal axial), and **$\beta < 1/3$** in the 2-periodic rod-packing spanning tree gauge $T_\Lambda$ ($\le 12$ neighbors).
+- **Weighted Block-Dobrushin Past $1/3$ ($\beta_c = 0.341931$):** [`proofs/final_block_dobrushin.py`](proofs/final_block_dobrushin.py) uses 3-edge open-plaquette blocks in $T_\Lambda$ and sequential conditional coupling to certify $m(\beta) > 0$ up to $\beta_c = 0.341931$.
+- **All-$n$ Gauge-Invariant Cluster Expansion ($\beta_c = 0.132521$):** [`proofs/final_polymer_bound.py`](proofs/final_polymer_bound.py) establishes all-$n$ Fernández–Procacci convergence to $\beta_c = 0.132521$ (tail $R<1$ to $0.179524$) with explicit closed-form $m_{\mathrm{closed}}(\beta) > 0$ on $(0, 0.130]$.
+- **Adjoint Higgs $W^\pm$ Mass Gap at $\beta = 2.3$ & Lean 4:** [`proofs/final_higgs_and_lean.py`](proofs/final_higgs_and_lean.py) certifies the conditional $W^\pm$ mass gap at $\beta=2.3$ down to $\kappa = 16.50$ (from $38.0943$), and [`proofs/YangMillsBounds.lean`](proofs/YangMillsBounds.lean) compiles in standalone Lean 4 with zero `sorry`/warnings.
+
+---
+
 ## Repository Contents
 
 | File | Description |

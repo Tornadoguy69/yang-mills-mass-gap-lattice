@@ -1,0 +1,51 @@
+# Rigorous Lattice Yang–Mills Mass Gap & Decoupling Proofs
+
+This document summarizes the verified rigorous mathematical results in [`proofs/`](proofs/) under the standard 4D `SU(2)` Wilson lattice gauge normalization:
+
+$$d\mu_\beta(U) = \frac{1}{Z_\beta} \exp\!\left(\frac{\beta}{2} \sum_{\square} \operatorname{Re}\operatorname{Tr}(U_\square)\right) \prod_e dU_e$$
+
+(where the Monte Carlo continuum-scaling window sits around $\beta \approx 2.3\text{–}2.5$, and the strongest published peer-reviewed strong-coupling bulk mass-gap threshold is Shen–Zhu–Zhu (2023), *Commun. Math. Phys.* **400**(2), 805–851, at $\beta_W < 1/12 \approx 0.08333$).
+
+> **Scope note:** All theorems below are rigorous in their stated regimes (strong coupling in pure 4D `SU(2)`, and large-$\kappa$ $W^\pm$ decoupling in 4D `SU(2)` + frozen adjoint Higgs). The Clay Millennium 4D continuum Yang–Mills mass gap ($\Delta > 0$ uniformly as $a \to 0, \beta \to \infty$ and $L \to \infty$) remains open.
+
+---
+
+## 1. Purely Analytical $W_1$ Chordal Bound: $\beta < 1/3$ (`4×` SZZ 2023)
+**Script:** [`proofs/final_w1_analytical.py`](proofs/final_w1_analytical.py)
+
+- **Main Lemma (Zero-Grid Beckmann Proof):** For the single-link von Mises–Fisher measure $\gamma_K(du) \propto e^{\kappa \langle u, e_0\rangle}\, d\sigma_{S^3}(u)$ on $S^3 \subset \mathbb{R}^4$, the chordal/Frobenius Kantorovich–Rubinstein sensitivity satisfies
+  $$D_{W_1}^{\mathrm{chord}}(\kappa, \alpha) := \sup_{\|f\|_{\mathrm{Lip}(d_{\mathrm{chord}})} \le 1} \operatorname{Cov}_{\gamma_K}\!\big(f(u),\, \cos\alpha\, u_0 + \sin\alpha\, u_1\big) \le \frac{1}{4}$$
+  for **all** $\kappa \in [0, 2]$ and **all** $\alpha \in [0, \pi/2]$ (sharp at $\kappa = 0$).
+- **Proof ingredients:** Exact divergence-free Beckmann transport flow on the 4-ball $B^4$ projected onto $S^3$, Cauchy–Schwarz on $B^3$ slices, exact Bessel moment identities, pointwise bounds on $T_1, T_2$, and exact rational SymPy Bernstein polynomial positivity certificates (zero numerical grids, zero quadrature, zero Sinkhorn).
+- **Resulting purely analytical mass-gap thresholds:**
+  - Raw 18-neighbor links on $\mathbb{Z}^4$: $18(\beta/4) < 1 \implies \mathbf{\beta < \frac{2}{9} \approx 0.22222}$.
+  - Temporal axial gauge (14 dynamical neighbors): $14(\beta/4) < 1 \implies \mathbf{\beta < \frac{2}{7} \approx 0.28571}$.
+  - **2-Periodic Rod-Packing Spanning Tree Gauge $T_\Lambda$** ($\le 12$ dynamical neighbors everywhere on finite boxes $[0, L-1]^4$): $12(\beta/4) < 1 \implies \mathbf{\beta < \frac{1}{3} \approx 0.33333}$.
+
+---
+
+## 2. Weighted Block-Dobrushin Beyond $\beta = 1/3$: $\beta_c = 0.341931$
+**Script:** [`proofs/final_block_dobrushin.py`](proofs/final_block_dobrushin.py)
+
+- **Construction:** Inside the 2-periodic rod-packing spanning tree $T_\Lambda$, partition the remaining dynamical edges $E \setminus T_\Lambda$ into 3-edge open-plaquette blocks (achieving 10 external neighbors per edge on $\mathbb{Z}^4$, and verified 3+2+1 boundary-weighted partitions on finite boxes $L=4, 6$).
+- **Result:** Using sequential conditional $W_1$ coupling ($u_1 \to u_2 \to u_3$) with certified remainders $\operatorname{osc}(r_1), \operatorname{osc}(r_2)$ and a certified 1D Beckmann bound $D_{W_1}^{\mathrm{chord}} \le 0.250704$ on $[0, 2.2] \times [0, \pi/2]$, weighted block-Gibbs column-sum contraction proves exponential decay of gauge-invariant correlations ($m(\beta) > 0$) up to **$\beta_c = 0.341931$** (e.g., at $\beta = 0.340$, contraction margin $\varepsilon = 0.007777$ and certified decay rate $m = 0.002342 > 0$).
+
+---
+
+## 3. All-$n$ Gauge-Invariant Cluster Expansion & Explicit $m(\beta) > 0$
+**Scripts:** [`proofs/final_polymer_bound.py`](proofs/final_polymer_bound.py) (and baseline [`proofs/test_bounds.py`](proofs/test_bounds.py))
+
+- **Construction:** Exact `SU(2)` character expansion $\exp(\frac{\beta}{2}\operatorname{Tr} U) = c_0(\beta)\big(1 + \sum_{j \ge 1/2} (2j+1) a_j(\beta)\chi_j(U)\big)$ with $a_j = I_{2j+1}(\beta)/I_1(\beta)$, paired with:
+  - 4-coset 1-in-4 plaquette cover $E(\mathbb{Z}^4) = T^{(0)} \sqcup T^{(1)} \sqcup T^{(2)} \sqcup T^{(3)}$ and exact Clebsch–Gordan edge weights $W_d(\beta)$,
+  - Analytical $L^k$ character norms (zero grids), $E_2$ sheet reduction, and greedy hitting-set $\mathbb{Z}_2$ center parity multiplicity ($5^{1/6}$ on $S_{\ge 2}$, $5^{1/4}$ on $S_1$),
+  - Exact closed-polymer enumeration for $n \le 13$ ($n=13$ is $0$), $Q_1$-first DP for $n = 14\dots 60$, and 60 interval-certified asymptotic boxes for $n \ge 61$.
+- **Result:** Rigorous all-$n$ Fernández–Procacci convergence up to **$\beta_c = 0.132521$** (and asymptotic tail $R < 1$ up to **$\beta_c = 0.179524$**), with an explicit closed-form mass-gap lower bound $m_{\mathrm{closed}}(\beta) > 0$ for all $\beta \in (0, 0.130]$ (e.g., $m_{\mathrm{closed}}(0.130) = 0.004558$, $m_{\mathrm{opt}}(0.130) = 0.026957$).
+
+---
+
+## 4. `SU(2)` + Frozen Adjoint Higgs $\kappa$-Dial & Lean 4 Verification
+**Scripts:** [`proofs/final_higgs_and_lean.py`](proofs/final_higgs_and_lean.py), [`proofs/test_higgs_dial.py`](proofs/test_higgs_dial.py), [`proofs/YangMillsBounds.lean`](proofs/YangMillsBounds.lean)
+
+- **$(\beta, \kappa)$ Dobrushin Region (`test_higgs_dial.py`):** Closed-form Jeffreys–Pinsker–Bessel Dobrushin proves exponential decay for $\beta < 0.077526$ uniformly for all $\kappa \ge 0$, while exact 1-site TV Dobrushin maps the boundary from $\beta_{\mathrm{TV}}(0) = 0.131029$ down to $\beta_{\mathrm{TV}}(\infty) = 0.087524$.
+- **Tightened $W^\pm$ Mass Gap at $\beta = 2.3$ (`final_higgs_and_lean.py`):** Using certified 2D $(s, \psi)$ slice quadrature with exact cellwise remainder bounds, Cov-CS lowers the conditional $W$-sector threshold from $\kappa > 38.0943$ to $18.3770$, and certified 2D $W_1$ branch-and-bound proves $\alpha_W \le 0.999758 < 1$ ($m_W \ge 0.000242 > 0$) down to **$\kappa = 16.50$** over the full coupling disk (near the 1-site KR floor $\sim 14.0$).
+- **Standalone Lean 4 (`YangMillsBounds.lean`):** Compiles cleanly in Lean 4.36.0 with zero Mathlib dependencies, zero `sorry`, and zero warnings—machine-verifying 4D $\mathbb{Z}^4$ 18-neighbor geometry, $L=2, 3$ rod-packing tree max degree $12$, $\mathbb{Z}_2$ closed-polymer parity, quaternion/Hopf identities, 8-term plaquette trace expansion, 4-link Weierstrass remainder bounds, exact Barta ODE identities, and rational Dobrushin thresholds.
