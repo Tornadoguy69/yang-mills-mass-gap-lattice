@@ -61,3 +61,16 @@ $$d\mu_\beta(U) = \frac{1}{Z_\beta} \exp\!\left(\frac{\beta}{2} \sum_{\square} \
 - **Irrelevant-Action Robustness Basins (Unconditional):** Certifies $\mathbb{Z}^4$ Dobrushin column-sum budgets (`max_col_rects = 58`) for adjoint plaquettes $\lambda_{\mathrm{adj}}$ and $1\times 2$ rectangles $\lambda_{\mathrm{rect}}$ plus fundamental–adjoint all-$n$ polymer basins.
 - **Conditional Wightman Mass-Gap Theorem:** Isolates the single missing infrared hypothesis $\mathrm{IR}(\beta_{\mathrm{ref}} \to \mathcal{B}_{\mathrm{Dob}} \cup \mathcal{B}_{\mathrm{Poly}})$ at coarse scale $r_* \ge 1$, proving unconditionally that if it holds, OpenAI's phase space collapses to $\mathcal{X} = \{\xi_*\}$, clustering holds uniformly, $H_{\mathrm{OS}}$ has gap $\ge m_{\mathrm{lat}}/r_*$, and Poincaré covariance yields a relativistic Wightman mass gap $M^2 \ge (m_{\mathrm{lat}}/r_*)^2$.
 
+---
+
+## 6. Wave 3 Sharpened Prototypes (Raw `YM` Interface, Odd-$W$ Floor, & Universal Lean 4)
+- **Prototype A — Raw `yang-mills-group/YM` Specs & Exact RG Crossover ([`proofs/proto_exact_rg_crossover.py`](proofs/proto_exact_rg_crossover.py)):**
+  - Inspected raw Lean specs (`AcceptanceSpec`, `CombinedAcceptance`, `CommonScaleAudit`, `LGTWilsonBridge`, `TwoPointPhysicalObservable`), confirming `beta_submission = 2*beta_lgt = beta_ours` and `b_* = 0.371511`.
+  - Showed the *true unprojected* $T_{\mathrm{MK}}$ iteration (partition-function upper bound, not correlation gap) actually shrinks past $\beta_{\mathrm{MK}}(2) = 1.589141$ into $\beta \le 0.341931$ at $r_* = 64$ ($\beta = 2.00$) and $r_* = 128$ ($\beta = 2.30$), whereas Swendsen 1979 `MCRG` ($w=0.25$) empirically crosses at $r_* = 8$ ($\beta_{\mathrm{SD}} = 0.2893 \pm 0.0686$). Contrasted rigorous `m_Dob`/`m_Poly_cl` against empirical $L_t=12$ GEVP gaps at $\beta = 2.30$ ($2^3$: $m_{0^{++}} = 2.691 \pm 0.188$; $3^3$: $m_{0^{++}} = 1.771 \pm 0.095$).
+- **Prototype B — Conditional Odd-$W$ Polymer Expansion & Pure 4D Push ([`proofs/final_higgs_polymer_and_push.py`](proofs/final_higgs_polymer_and_push.py)):**
+  - At $\beta = 2.3$, worst-case ($\pi$-flux) non-backtracking $W$-walk hits $\kappa = 13.3261$ (below the `14.0` 1-site KR floor), while an exact 4-cube $\pi$-flux spectral bound ($\lambda_{\max} = 16, \kappa_{\mathrm{MF}} = 9.20$) and $4^3 \times 8$ MC locate an adversarial $\pi$-flux $W$-condensation transition between $\kappa = 9.0$ and $8.0$ (while typical $\phi$ remains gapped down to $\kappa = 7.0$, $m_W = 2.264\text{–}3.501$ across $\kappa=2\text{–}16$).
+  - Tightened the TV-covariance lemma (`1.5*osc(r)`) on the 16-plaquette 3-block $\mathbb{Z}^4$ partition to push pure 4D `SU(2)` Dobrushin rigorously past `0.341931` to **$\beta_c = 0.346843$** ($m(0.346) \ge 0.000937 > 0$).
+- **Prototype C — Universal All-$L$ Lean 4 Formalization ([`proofs/YangMillsUniversal.lean`](proofs/YangMillsUniversal.lean)):**
+  - Standalone Lean 4.36.0 (zero Mathlib, zero `sorry`, zero warnings) proving **for all $L \ge 2$ universally**: `rodTree_is_spanning_tree` ($L^4-1$ edges, `Nodup`, spans all $L^4$ vertices, `rodTree_acyclic`), `maxDynamicalNbrs_universal` ($\le 12$ dynamical neighbors on $[0,L-1]^4$), $\mathbb{Z}^4$ 18- and 12-neighbor invariants, $\mathbb{Z}_2$ parity, Barta $m=0/1$ ODE identities, and `conditional_ir_to_wightman_mass_gap`.
+
+
