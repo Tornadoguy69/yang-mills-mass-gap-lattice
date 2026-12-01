@@ -45,6 +45,7 @@ In addition to the numerical experiments above, [`PROOFS.md`](PROOFS.md) and [`p
 - **Weighted Block-Dobrushin Past $1/3$ ($\beta_c = 0.341931$):** [`proofs/final_block_dobrushin.py`](proofs/final_block_dobrushin.py) uses 3-edge open-plaquette blocks in $T_\Lambda$ and sequential conditional coupling to certify $m(\beta) > 0$ up to $\beta_c = 0.341931$.
 - **All-$n$ Gauge-Invariant Cluster Expansion ($\beta_c = 0.132521$):** [`proofs/final_polymer_bound.py`](proofs/final_polymer_bound.py) establishes all-$n$ Fernández–Procacci convergence to $\beta_c = 0.132521$ (tail $R<1$ to $0.179524$) with explicit closed-form $m_{\mathrm{closed}}(\beta) > 0$ on $(0, 0.130]$.
 - **Adjoint Higgs $W^\pm$ Mass Gap at $\beta = 2.3$ & Lean 4:** [`proofs/final_higgs_and_lean.py`](proofs/final_higgs_and_lean.py) certifies the conditional $W^\pm$ mass gap at $\beta=2.3$ down to $\kappa = 16.50$ (from $38.0943$), and [`proofs/YangMillsBounds.lean`](proofs/YangMillsBounds.lean) compiles in standalone Lean 4 with zero `sorry`/warnings.
+- **MK Decimation, Periodic-Torus OS Gap & Conditional IR Bridge:** [`proofs/final_rg_bridge.py`](proofs/final_rg_bridge.py) establishes the $b=2$ MK fixed point ($\beta_{\mathrm{MK}} = 1.58914085$) and large-$\beta$ barrier, periodic-torus OS spectral gap ($\beta \le 0.341931$), irrelevant-action robustness basins ($\lambda_{\mathrm{adj}}, \lambda_{\mathrm{rect}}$), and the conditional Wightman mass-gap theorem from OpenAI's unit-scale action.
 
 ---
 
