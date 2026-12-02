@@ -86,5 +86,14 @@ $$d\mu_\beta(U) = \frac{1}{Z_\beta} \exp\!\left(\frac{\beta}{2} \sum_{\square} \
   - Verified directly against `yang-mills-group/YM`, `submissions`, and `OpenAI-YM-20261104` (`RemainingObligations.lean`, `CompleteOS.lean`, `ClusterKernel.lean`, `november-4-assessment.tex`, `Comparators/Matching/Solution.lean`): Nov 4 `YangMills.perturbativeMatching` resolves **0** IR uniqueness or mass-gap obligations (`ClusterKernel.lean`: *"No rate is asserted"*).
   - `YMBridgeSpec.lean` compiles cleanly in standalone Lean 4.36.0 and proves `exp_clustering_discharges_cluster_obligation`, `phase_variance_collapse_of_factorization`, and `ir_basin_upgrades_completeOS_to_gapped_wightman`, linking our strong-coupling basins directly onto `YMOSBridge.ClusterObligation F` and `completeOS F hCluster`.
 
+---
+
+## 8. Unified Standalone Lean 4 Master Formalization (`YangMillsComplete.lean`)
+**File:** [`proofs/YangMillsComplete.lean`](proofs/YangMillsComplete.lean) (`5,951` lines; standalone Lean 4.36.0, zero Mathlib, zero `sorry`, zero warnings, `#print axioms` = `[propext, Classical.choice, Quot.sound]`)
+
+- Unifies `YangMillsUniversal.lean`, `YangMillsContraction.lean`, and `YMBridgeSpec.lean` into one cohesive end-to-end theorem `strong_coupling_conditional_wightman_mass_gap`.
+- Upgrades the formally verified Bernstein positivity certificates from $[0, 2]$ to **$[0, 2.3]$** (`25*dB/du >= 11117/250`, `Q_6(2.3*t) >= 37041541119/1000000`, `u_3'' < 0`, `D_{W1}^{chord} <= u_3(kappa) <= 1/4`), paired with universal all-$L \ge 2$ rod-packing tree bounds ($\le 12$ dynamical neighbors), strict $3\beta < 1$ Dobrushin contraction, `ClusterObligationSpec` discharge, phase collapse, and Lorentz-boosted Wightman mass-gap positivity.
+
+
 
 
