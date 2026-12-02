@@ -73,4 +73,18 @@ $$d\mu_\beta(U) = \frac{1}{Z_\beta} \exp\!\left(\frac{\beta}{2} \sum_{\square} \
 - **Prototype C — Universal All-$L$ Lean 4 Formalization ([`proofs/YangMillsUniversal.lean`](proofs/YangMillsUniversal.lean)):**
   - Standalone Lean 4.36.0 (zero Mathlib, zero `sorry`, zero warnings) proving **for all $L \ge 2$ universally**: `rodTree_is_spanning_tree` ($L^4-1$ edges, `Nodup`, spans all $L^4$ vertices, `rodTree_acyclic`), `maxDynamicalNbrs_universal` ($\le 12$ dynamical neighbors on $[0,L-1]^4$), $\mathbb{Z}^4$ 18- and 12-neighbor invariants, $\mathbb{Z}_2$ parity, Barta $m=0/1$ ODE identities, and `conditional_ir_to_wightman_mass_gap`.
 
+---
+
+## 7. Wave 4 Formalization, `ClusterObligation` Bridge, & $\beta_{\max} = 0.354656$ Push
+- **Pure 4D `SU(2)` Block-Dobrushin Push to $\beta_{\max} = 0.354656$ ([`proofs/push_past_035.py`](proofs/push_past_035.py)):**
+  - Extends SymPy Bernstein positivity certificates to $[0, 2.3]$ (`min(25 dB/du) = 11117/250 > 0`, `min(Q_6(2.3t)) = 37041.54 > 0`), eliminating the `0.250704` grid slack (`D_{W1}^{chord} <= u_3(kappa) <= 1/4` analytically).
+  - Replaces `1.5*osc(r)` with a tightened Gronwall covariance-perturbation ODE lemma, hybrid geodesic + straight-chord $B^4$ Step-2 bounds, direct $K_3(\tau)$ Step-3 interpolation, and SymPy MLR proof of $M_2'(y) > 0$.
+  - Certifies exponential-decay mass gap uniformly across $\mathbb{Z}^4$, open boxes $L=4, 6$, and periodic $T_4^4 / T_6^4$ interiors up to **$\beta_{\max} = 0.354656$** ($>4.25\times$ SZZ 2023; at $\beta = 0.3540$: `eps = 0.002258`, $m \ge 0.000678 > 0$).
+- **Lean 4 Contraction & Bernstein Proof ([`proofs/YangMillsContraction.lean`](proofs/YangMillsContraction.lean)):**
+  - 2,966 lines in standalone Lean 4.36.0 (zero Mathlib, zero `sorry`/axiom/`native_decide`/warnings), formally proving the multivariate ring normalizer (`ringExpr_sound`), integer-cleared `ofRat` arithmetic, Beckmann $T_1$/$T_2$ identities, Bessel convergent bounds (`3/14 <= u2 <= I_C <= u3 <= 1/4`), both Bernstein positivity certificates (`dB_du_pos_on_box`, `P6_pos_on_0_2`, `beckmann_joint_le_quarter`), Dobrushin thresholds ($\beta < 2/9$, $2/7$, $1/3$), and mass-gap positivity (`0 < 1 - 3*beta <= -ln(3*beta)`).
+- **Raw Oct 28 & Nov 4 `YM` Interface Audit & Lean Bridge ([`proofs/ym_exact_interface_audit.py`](proofs/ym_exact_interface_audit.py), [`proofs/YMBridgeSpec.lean`](proofs/YMBridgeSpec.lean)):**
+  - Verified directly against `yang-mills-group/YM`, `submissions`, and `OpenAI-YM-20261104` (`RemainingObligations.lean`, `CompleteOS.lean`, `ClusterKernel.lean`, `november-4-assessment.tex`, `Comparators/Matching/Solution.lean`): Nov 4 `YangMills.perturbativeMatching` resolves **0** IR uniqueness or mass-gap obligations (`ClusterKernel.lean`: *"No rate is asserted"*).
+  - `YMBridgeSpec.lean` compiles cleanly in standalone Lean 4.36.0 and proves `exp_clustering_discharges_cluster_obligation`, `phase_variance_collapse_of_factorization`, and `ir_basin_upgrades_completeOS_to_gapped_wightman`, linking our strong-coupling basins directly onto `YMOSBridge.ClusterObligation F` and `completeOS F hCluster`.
+
+
 
