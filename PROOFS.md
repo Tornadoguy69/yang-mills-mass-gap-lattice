@@ -32,14 +32,16 @@ $$d\mu_\beta(U) = \frac{1}{Z_\beta} \exp\!\left(\frac{\beta}{2} \sum_{\square} \
 
 ---
 
-## 3. All-$n$ Gauge-Invariant Cluster Expansion & Explicit $m(\beta) > 0$
-**Scripts:** [`proofs/final_polymer_bound.py`](proofs/final_polymer_bound.py) (and baseline [`proofs/test_bounds.py`](proofs/test_bounds.py))
+## 3. All-$n$ Gauge-Invariant Cluster Expansion, Mass Gap $m(\beta) > 0$, & String Tension $\sigma(\beta) > 0$
+**Scripts:** [`proofs/push_polymer_past_013.py`](proofs/push_polymer_past_013.py) (improving [`proofs/final_polymer_bound.py`](proofs/final_polymer_bound.py) and [`proofs/test_bounds.py`](proofs/test_bounds.py))
 
 - **Construction:** Exact `SU(2)` character expansion $\exp(\frac{\beta}{2}\operatorname{Tr} U) = c_0(\beta)\big(1 + \sum_{j \ge 1/2} (2j+1) a_j(\beta)\chi_j(U)\big)$ with $a_j = I_{2j+1}(\beta)/I_1(\beta)$, paired with:
   - 4-coset 1-in-4 plaquette cover $E(\mathbb{Z}^4) = T^{(0)} \sqcup T^{(1)} \sqcup T^{(2)} \sqcup T^{(3)}$ and exact Clebsch–Gordan edge weights $W_d(\beta)$,
-  - Analytical $L^k$ character norms (zero grids), $E_2$ sheet reduction, and greedy hitting-set $\mathbb{Z}_2$ center parity multiplicity ($5^{1/6}$ on $S_{\ge 2}$, $5^{1/4}$ on $S_1$),
-  - Exact closed-polymer enumeration for $n \le 13$ ($n=13$ is $0$), $Q_1$-first DP for $n = 14\dots 60$, and 60 interval-certified asymptotic boxes for $n \ge 61$.
-- **Result:** Rigorous all-$n$ Fernández–Procacci convergence up to **$\beta_c = 0.132521$** (and asymptotic tail $R < 1$ up to **$\beta_c = 0.179524$**), with an explicit closed-form mass-gap lower bound $m_{\mathrm{closed}}(\beta) > 0$ for all $\beta \in (0, 0.130]$ (e.g., $m_{\mathrm{closed}}(0.130) = 0.004558$, $m_{\mathrm{opt}}(0.130) = 0.026957$).
+  - Analytical $L^k$ character norms (`F_Lk_exact`, zero grids, root-split `mp.quad` for odd $k$), exhaustive $L_a=4$ sheet lemma (`11,132` clusters, $\max e_2 = 5 \implies b_a \ge 6$), and $Q_1$-first epoch bound (`min h_r` for `f_r=0,1,2`: `{0: 3, 1: 5, 2: 5}`),
+  - Exact closed-polymer enumeration for $n \le 13$ ($n=13$ is $0$), vectorized $Q_1$-first DP for $n = 14\dots 68$, and 60 interval-certified asymptotic boxes for $n \ge 69$, plus 4-cube ($n=24, n_{\mathrm{odd}}=32$) and 3-sheet ($n_{\mathrm{odd}}=6$) parity checks.
+- **Result:**
+  - `final_polymer_bound.py` reached all-$n$ Fernández–Procacci convergence $\beta_c = 0.132521$ (tail $R < 1$ to $0.179524$) and $m_{\mathrm{closed}}(\beta) > 0$ on $(0, 0.130]$.
+  - `push_polymer_past_013.py` tightens the all-$n$ Fernández–Procacci threshold to **$\beta_c = 0.144314$** (and asymptotic tail $R_{\mathrm{br}} < 1$ to **$\beta_c = 0.193290$**), certifying both a strictly positive mass gap $m(\beta) > 0$ and Wilson area-law string tension $\sigma(\beta) > 0$ (e.g., at $\beta = 0.1325$: $m = 0.131873, \sigma \ge 0.375293$; at $\beta = 0.1441$: $m = 0.002348, \sigma \ge 0.259284$).
 
 ---
 
@@ -93,6 +95,26 @@ $$d\mu_\beta(U) = \frac{1}{Z_\beta} \exp\!\left(\frac{\beta}{2} \sum_{\square} \
 
 - Unifies `YangMillsUniversal.lean`, `YangMillsContraction.lean`, and `YMBridgeSpec.lean` into one cohesive end-to-end theorem `strong_coupling_conditional_wightman_mass_gap`.
 - Upgrades the formally verified Bernstein positivity certificates from $[0, 2]$ to **$[0, 2.3]$** (`25*dB/du >= 11117/250`, `Q_6(2.3*t) >= 37041541119/1000000`, `u_3'' < 0`, `D_{W1}^{chord} <= u_3(kappa) <= 1/4`), paired with universal all-$L \ge 2$ rod-packing tree bounds ($\le 12$ dynamical neighbors), strict $3\beta < 1$ Dobrushin contraction, `ClusterObligationSpec` discharge, phase collapse, and Lorentz-boosted Wightman mass-gap positivity.
+
+---
+
+## 9. Weak-Coupling Fixed-Link Staple Error Audit & Line-41 Time-Smoothing Study
+**Notes & Scripts:** [`Fixed-Link-Staple-Errors.md`](Fixed-Link-Staple-Errors.md), [`check_fixed_link.py`](check_fixed_link.py), [`proofs/verify_fixed_link_staple.py`](proofs/verify_fixed_link_staple.py)
+
+- **Audited Weak-Coupling ($\beta \ge 1$) Torus Bounds (`Fixed-Link-Staple-Errors.md`):**
+  - Reconstructed and independently verified all underlying Haar and derivative inequalities across $\beta \ge 1$ and periodic tori $L = 4\cdot 2^n \ge 1 + \log \beta$:
+    - $z(s) = \frac{2}{\pi}\int_0^\pi \sin^2\theta\, e^{-s(1-\cos\theta)}\, d\theta = e^{-s}\frac{2 I_1(s)}{s}$ (`max diff = 1.148e-41`), two-sided bounds $z(s) \le \sqrt{2/\pi}\, s^{-3/2}$ ($s>0$) and $z(s) \ge \frac{4}{3\pi e} s^{-3/2}$ ($s \ge 1$).
+    - Unit-quaternion deficit bound $E(g_1 g_2 g_3 g_4) \le 4 \sum_{i=1}^4 E(g_i)$ (sharp ratio $4.0$ collinear), open-box axial spanning tree ($L^4-1$ edges) + triangular Haar map ($M_o = 3L^4 - 4L^3 + 1$, $M_t = 3L^4 + 1$, $6$ plaquettes/link $\implies z(24s)^{M_t} \le Z_{\mathrm{torus}}(s) \le z(s)^{M_o}$), and side-4 site-reflection chessboard dissemination ($(L/4)^4$ interior blocks, uniform $\log C_0 \le 7248.8425$).
+    - Sharp Chebyshev covariance derivative bound $0 \le 1 - (\log Z_1)'(t) \le \frac{3}{2t}$ ($t > 0$), giving global local log-error $R \le \frac{1}{12\beta}(u + u^2)$ ($C_1 = 1/12$), $\|R\|_p \le C_p / \beta$ ($C_p = O(p^2)$), $P(R > \delta) \le C_2 e^{-c\sqrt{\beta\delta}}$ ($C_2 = C_0$, $c = 1/40$ or $1/24$ using $D \le 6\sum E_p$), and Section 3 $L^q$ ($q>1$) and relative-entropy $\mathbb{E}_Q[\min(1,R)] \le C(1+K)/\sqrt{\beta}$ consequences ($\lambda = \sqrt{3}/60$).
+    - Verified tightness caveats: $p = \infty$ fails ($D=18$ gives $R(\beta=1000) = 2986.72 = \Theta(\beta)$), and under $H(Q|P) \le K$ alone, $\min(1, R)$ is necessary ($\mathbb{E}_Q[R]$ can remain $\Theta(1)$ while $\mathbb{E}_Q[\min(1,R)] = \Theta(1/\sqrt{\beta})$ is rate-tight).
+- **Line-41 Positive-Time Smoothing & State-Density Investigation (`verify_fixed_link_staple.py`):**
+  - *Negative results (what fails to control defect concentration uniformly):*
+    1. **Fixed lattice time $m = 0,1,2,3$:** Even after $T^m$ smoothing, defect-concentrated states ($E \ge 0.25$) on the exact single-plaquette `SU(2)` transfer matrix blow up in $\|w_m\|_2$ and $\mathrm{KL}(Q_m|P)$ as $\beta \to \infty$ (e.g., $\beta=64$: $\mathrm{KL} = 34.816, 13.258, 0.893$ for $m=0,1,2$), and $\mathbb{E}_{Q_m}[R]$ at $m=1$ grows as $\Theta(\beta)$ (`0.0401 -> 0.159` for $\beta=4..64$).
+    2. **Full-slice density & extensive entropy at $t_{\mathrm{phys}} > 0$:** Extensive IR shifts on an $L$-site spatial ring yield $\mathrm{KL}_{\mathrm{slice}} = \Theta(L)$ (`7.173 -> 28.533 -> 113.975` for $L=8,32,128$ at $\beta=64, m=32$), and bounded slice entropy per site $\mathrm{KL}_{\mathrm{slice}}/L$ fails to bound single-site $\mathrm{KL}_{\mathrm{site},0}$ uniformly as correlation length $\xi \sim \beta \to \infty$ (`ratio = 6.94 -> 19.14 -> 40.14`).
+    3. **Energy budget $\langle H_{\mathrm{OS}}\rangle \le \Lambda$ & orthogonal eigenstates:** Superposing $M=8$ plaquette defects within budget $\langle H_{\mathrm{OS}}\rangle \le 1$ allows $\|w\|_2$ to grow exponentially in $\beta$ (`1.73e1 -> 2.78e6 -> 4.63e14`), while adversarial eigenstates $\psi_N \perp \Omega$ survive $T^m$ unchanged for all $m$.
+  - *Positive results (what survives uniformly):*
+    1. **Sharp Orlicz dual norm $\mathbb{E}_P[w(\log_+ w)^2]$:** Young's inequality against $\mathbb{E}_P[\exp(\lambda\sqrt{\beta R})] \le C_0'$ gives $\beta \mathbb{E}_Q[R] \le \frac{4}{\lambda^2}\mathbb{E}_P[w(\log_+ w)^2] + M_\lambda \mathbb{E}_P[e^{\lambda\sqrt{\beta R}}]$ uniformly in $\beta, L$, and $\alpha = 2$ in $w(\log_+ w)^\alpha$ is sharp for the $O(1/\beta)$ rate.
+    2. **Uniform smoothing regimes:** Under uniform vacuum overlap $|\langle \psi_0, \Omega\rangle| \ge c_0 > 0$ with $m \ge \log(\beta)/|\log r_1|$, centered observables ($E_p - \langle E_p\rangle$), or physical-scale bounded insertions ($\|\mathcal{O}\|_\infty \le M$ with $\mathbb{E}[\mathcal{O}_{+m}^* \mathcal{O}_{-m}] \ge c_0$), $\|w_m\|_2$, $\mathrm{KL}$, and $\beta\mathbb{E}_{Q_m}[R]$ remain uniformly bounded (`0.1276..0.1344` across $\beta=4..64$).
 
 
 
