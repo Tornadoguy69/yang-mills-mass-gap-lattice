@@ -467,3 +467,68 @@ Ran a standalone `<10s` verification script (`verify_sec12.py` in the scratch di
   - Independent 40-point Gauss-Legendre ($\alpha \in [0,\pi]$) $\times$ 20-point Gauss-Legendre ($u \in [-1,1]$) $N=2$ layer ($16\times 16$) reproduced $\lambda_{\min} = 8.4746414\times 10^{-20} > 0$ and $\lambda_{\max} = 2.4412652\times 10^{-7}$ (after $e^{-2F(24)}$ scaling);
   - SymPy confirmed `diff = 0` for the exponent upper inequality identity and verified $\min_{q^2 \in [0,16]}(E_2(q^2) - |c_2|E_6(q^2)) = 0.45442708 > 0$ (achieved at $q^2 = 0$, no interior critical points in $[0,16]$) alongside $1 - |2c_2|E_4(16) = 0.74594907 > 0.74$ at $\beta = 4$;
   - Global $[0,\pi]^2$ scan confirmed $\min \mathrm{poly\_avg} > 0$ at $\beta = 2552$ (clarifying the docstring `~2552` vs. computed $\beta_c \approx 2849.62$), and `mpmath.iv` re-certified `poly_avg < 0` at $\beta = 3000, \alpha = 1/12, \gamma = \pi/2$ (`[-2.516472748, -2.516472748]`) and $\beta = 4096, \alpha = 1/10, \gamma = \pi/2$ (`[-28.44253620, -28.44253620]`).
+
+---
+
+## 13. Independent Verification: Per-Half Gated Strictly Positive Approximation on Common Haar Variable $U_e$
+
+Verified [audit_haar_halfstep_gating.py](file:///D:/yang-mills-mass-gap-lattice/proofs/audit_haar_halfstep_gating.py) and [results_haar_halfstep_gating.json](file:///D:/yang-mills-mass-gap-lattice/proofs/results_haar_halfstep_gating.json) (`elapsed_sec = 0.30s` recorded in saved JSON; zero mass-gap claim, no uniform multi-link layer bound).
+
+### 13.1 Proved Analytic Bounds, Positivity, and Gauge Invariance
+
+For each temporal half-step $(A, A_{\mathrm{sp}})$ on the common $SU(2)$ Haar integration variable $U_e$, with $V_0 = A_{\mathrm{sp}}/|A_{\mathrm{sp}}|$, $W = V_0^\dagger U_e = (w_0, \vec{w})$, $r = |\vec{w}| = \sqrt{1 - w_0^2}$, $B = V_0^\dagger A = (B_0, \vec{B})$, $m = \frac{1}{2}|A_{\mathrm{sp}}| + B_0$, and per-half $C^1$ cubic ramp $\chi_{\mathrm{half}}(A, A_{\mathrm{sp}}) = \chi_{\mathrm{ramp}}(4 - |A_{\mathrm{sp}}|, r_{\mathrm{sp}})\,\chi_{\mathrm{ramp}}(1 - B_0, r_t) \in [0, 1]$:
+$$\widetilde{\phi}(A, U_e; A_{\mathrm{sp}}) = \chi_{\mathrm{half}}(A, A_{\mathrm{sp}})\,\phi_{\mathrm{app}}(A, U_e; A_{\mathrm{sp}}) + \bigl(1 - \chi_{\mathrm{half}}(A, A_{\mathrm{sp}})\bigr)\,\phi_{\mathrm{ex}}(A, U_e; A_{\mathrm{sp}}),$$
+where $\phi_{\mathrm{ex}} = \exp\bigl(\beta(m w_0 + \vec{B}\cdot\vec{w})\bigr) > 0$ and $\phi_{\mathrm{app}} = \exp\bigl(\beta(m(1 - \frac{1}{2}r^2 - \frac{1}{8}r^4) + \vec{B}\cdot\vec{w})\bigr)\bigl(1 + e^{-4\beta w_0}\bigr)^{-1} > 0$.
+
+1. **Pointwise Positivity & Gram PSD ($\widetilde{K} = \widetilde{H}^* \widetilde{H} \ge 0$):** Because $\phi_{\mathrm{app}} > 0$ and $\phi_{\mathrm{ex}} > 0$ everywhere on $SU(2)$ and $\chi_{\mathrm{half}} \in [0, 1]$, $\widetilde{\phi} > 0$ pointwise everywhere (so $\log \widetilde{K}$ exists for all $\beta > 0$, even at Section 12's negative points $\beta = 3000, \alpha = 1/12, \gamma = \pi/2$ and $\beta = 4096, \alpha = 1/10, \gamma = \pi/2$). The symmetric link kernel $\widetilde{K}(A_5, A_6; A_{\mathrm{sp}}) = \int_{SU(2)} dU_e\,\widetilde{\phi}(A_5, U_e; A_{\mathrm{sp}})\,\widetilde{\phi}(A_6, U_e; A_{\mathrm{sp}}) > 0$ is a Gram inner product on $L^2(SU(2), dU_e)$, hence PSD on every fiber and on tensor products over staple-disjoint links. On the $\beta = 4, c_{\mathrm{sp}} = 4.0$, $6\times 6$ Peter-Weyl class basis (normalized by $e^{-F_{\mathrm{ex}}(24)}$), the saved audit records $\lambda_{\min} = 1.620480\times 10^{-11} > 0$, $\lambda_{\max} = 4.781345\times 10^{-2}$.
+2. **Exact $SU(2)$ Gauge Invariance:** Under $(A_{\mathrm{sp}}, A, U_e) \mapsto (g_0 A_{\mathrm{sp}} g_1^\dagger, g_0 A g_1^\dagger, g_0 U_e g_1^\dagger)$, $|A_{\mathrm{sp}}|$, $B_0$, $w_0$, $r$, $\vec{B}\cdot\vec{w}$, and $\chi_{\mathrm{half}}$ are all strictly invariant. Saved JSON non-collinear test gives invariant drift `2.2204e-16`.
+3. **SymPy Series & Global Upper/Lower Bounds on $f(r^2) = (1 - \frac{1}{2}r^2 - \frac{1}{8}r^4) - \sqrt{1 - r^2}$:** Setting $t = r^2 \in (0, 1]$, SymPy gives the Taylor expansion $f(t) = \frac{1}{16}t^3 + \frac{5}{128}t^4 + O(t^5)$ (`r^6/16 + 5*r^8/128 + O(r^10)`), and the global two-sided bound
+   $$\frac{r^6}{16} \le \left(1 - \frac{r^2}{2} - \frac{r^4}{8}\right) - \sqrt{1 - r^2} \le \frac{3}{8} r^6 \qquad \text{on } (0, 1].$$
+   In the saved audit, $f(r^2)/r^6$ was checked at 20 points on $(0, 1]$ (`[0.064524, 0.375]`); the independent verification below strengthens this to an exact polynomial proof on all of $(0, 1]$.
+
+### 13.2 Regime Comparisons vs. Exact Haar Control $Z_1(\beta a_e)$
+
+With default gate radii $r_{\mathrm{sp}} = 0.5, r_t = 0.25$ and exact Haar control $K_{\mathrm{ex}} = Z_1(\beta a_e)$ (saddle-adapted composite Gauss-Legendre quadrature matching 50-digit `mpmath` $Z_1(\beta a_e)$ to `< 1e-12` relative error across $\beta \in \{4, \dots, 4096\}$):
+
+1. **Both Halves Aligned ($|A_{\mathrm{sp}}| = 4 - 1/\beta$, $\alpha = \gamma = \arcsin\sqrt{0.5/\beta}$, $\chi_5 = \chi_6 = 1$):** Preserves the $O(1/\beta)$ behavior with $O(1/\beta^2)$ relative error:
+   - $\beta = 4$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +1.703240\times 10^{-2}$ ($\beta^2\,\mathrm{err} = +0.2725$);
+   - $\beta = 16$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +9.730129\times 10^{-4}$ ($\beta^2\,\mathrm{err} = +0.2491$);
+   - $\beta = 64$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +6.040692\times 10^{-5}$ ($\beta^2\,\mathrm{err} = +0.2474$);
+   - $\beta = 256$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +3.772288\times 10^{-6}$ ($\beta^2\,\mathrm{err} = +0.2472$).
+2. **Both Halves Misaligned ($|A_{\mathrm{sp}}| = 4$, $\alpha = \gamma = \pi/2$, $\chi_5 = \chi_6 = 0$):** Reduces identically to the exact kernel ($\widetilde{\phi} = \phi_{\mathrm{ex}}$), with $|\log \widetilde{K} - \log K_{\mathrm{ex,quad}}| = 0.0$ across $\beta \in \{4, 64, 256, 4096\}$ (quadrature vs. `mpmath` control error $\le 5.25\times 10^{-9}$ at $\beta = 4096$).
+3. **Aligned + Opposite Misaligned ($|A_{\mathrm{sp}}| = 4, \alpha = 0, \gamma = \pi$ at $\beta = 256$, $\chi_5 = 1, \chi_6 = 0$):** Because the saddle remains at $r_* = 0$, the error stays $O(1/\beta^2)$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +4.685395\times 10^{-6}$.
+
+### 13.3 Worst-Case Failure in Mixed (One-Aligned / One-Misaligned) Configurations
+
+Because $\chi_{\mathrm{half}}$ gates each half independently, whenever half 5 is aligned ($\chi_5 = 1$, replacing $w_0$ by $1 - \frac{1}{2}r^2 - \frac{1}{8}r^4$ inside $\phi_{\mathrm{app}}$) while half 6 is transverse/misaligned ($\chi_6 = 0$, e.g., $\gamma = \pi/2$), the misaligned half pulls the common $U_e$ saddle to $r_* = O(1)$ (near $1/\sqrt{26}$ when $\alpha = 0$), where $(1 - \frac{1}{2}r^2 - \frac{1}{8}r^4) - w_0 = +\Omega(r_*^6) > 0$. This induces an **exponential $+\Omega(\beta)$ overshoot** in $\log(\widetilde{K}/K_{\mathrm{ex}})$:
+
+- **Default gate ($r_{\mathrm{sp}} = 0.5, r_t = 0.25$), $\alpha = 0, \gamma = \pi/2, |A_{\mathrm{sp}}| = 4$:**
+  - $\beta = 4$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +0.016272$ (`rel_err = 0.016405`);
+  - $\beta = 16$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +0.003556$ (`rel_err = 0.003563`);
+  - $\beta = 64$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +0.002308$ (`rel_err = 0.002311`);
+  - $\beta = 256$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +0.004053$ (`rel_err = 0.004062`);
+  - $\beta = 4096$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +0.045968$ (`+1.1223e-5 * beta`, `rel_err = 0.047040`).
+- **Tight weak-coupling gate ($r_{\mathrm{sp}} = r_t = 1/\beta$):** Does **not** cure the $+\Omega(\beta)$ failure, because $\alpha = 0$ has $\delta_t = 0 \le 1/\beta$ (so $\chi_5 = 1$ for every $r_t > 0$!), yielding the exact same $+\Omega(\beta)$ overshoot (`+0.045968 = +1.1223e-5 * beta` at $\beta = 4096$).
+- **Section 12 negative points ($\chi_5 = 1, \chi_6 = 0$):** Pointwise positivity holds everywhere, but both still suffer $+\Omega(\beta)$ overshoot:
+  - $\beta = 3000, \alpha = 1/12, \gamma = \pi/2$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +0.053931$ (`+1.798e-5 * beta`, `rel_err = 0.055412`);
+  - $\beta = 4096, \alpha = 1/10, \gamma = \pi/2$: $\log(\widetilde{K}/K_{\mathrm{ex}}) = +0.079831$ (`+1.949e-5 * beta`, `rel_err = 0.083103`).
+
+### 13.4 Computational Cost & Method Verdict
+
+- **Keep Exact $Z_1(\beta a_e)$:** Exact Haar integration over $U_e \in SU(2)$ already has the elementary 1D closed form $K_{\mathrm{ex}} = Z_1(\beta a_e) = \frac{2 I_1(\beta a_e)}{\beta a_e}$ (~10 flops from $a_e = |A_{\mathrm{sp}} + A_5 + A_6|$), and satisfies reflection/Gram positivity $K_{\mathrm{ex}} = H_{\mathrm{ex}}^* H_{\mathrm{ex}} \ge 0$ and pointwise positivity everywhere.
+- **Per-Half Gated $\widetilde{\phi}$ Is Strictly Inferior:** Integrating $\widetilde{\phi}(A_5, U_e; A_{\mathrm{sp}})\,\widetilde{\phi}(A_6, U_e; A_{\mathrm{sp}})$ over the common $U_e \in SU(2)$ has **no closed form** (requiring explicit 2D/3D Haar quadrature at every link evaluation), yet **still** suffers an unavoidable $+\Omega(\beta)$ exponential error whenever one half is aligned and the other is misaligned. Thus exact $Z_1(\beta a_e)$ should be kept.
+
+### 13.5 Remaining Open Obstructions (and What This Method Cannot Improve)
+
+- **Cannot beat exact $Z_1$ or eliminate the joint-configuration $O(\beta)$ obstruction:** Per-half gating cannot eliminate the mixed-case $+\Omega(\beta)$ error (which would require gating on the *joint* temporal/spatial alignment of both halves together), nor can it replace exact $Z_1(\beta a_e)$ without adding quadrature cost.
+- **No multi-link / overlapping-link or mass-gap control:** Like Section 12, fiber Gram positivity applies only to staple-disjoint links, leaves coupled multi-link integrals across shared plaquettes/staples uncontrolled, and makes no uniform $N \sim L^3$ layer bound or spectral/mass-gap claim.
+
+### 13.6 Independent Reproduction Check
+
+Ran a standalone `<10s` verification script (`verify_sec13.py` in the scratch directory, leaving zero stray files in the repository) via `D:\glowww\.venv-train\Scripts\python.exe` (`0.83s`, exit `0`, SymPy, 50-digit `mpmath`, and independent $2\times 2$ complex $SU(2)$ matrix arithmetic):
+- **Part (a) (SymPy global proof & $2\times 2$ complex $SU(2)$ gauge invariance):** SymPy confirmed `5*t^4/128 + t^3/16` (`t = r^2`) and proved the bounds globally on $(0, 1]$ via exact polynomial factorization and Sturm root isolation:
+  `P_low(t)^2 - (1 - t) = t^4*(t^2 + 4*t + 20)/256 > 0` and `P_high(t)^2 - (1 - t) = t^3*(t - 1)*(9*t^2 + 15*t + 40)/64 <= 0` on $(0, 1]$ (with `P_low(1) = 5/16 > 0`, `P_high(1) = 0`, and both strictly decreasing on $[0, 1]$). Direct $2\times 2$ complex $SU(2)$ matrix evaluation of $\log \widetilde{\phi}$ across $\beta \in \{4, 64\}$, aligned/misaligned/intermediate ramp states, and multiple $U_e$ confirmed gauge invariance to `5.684e-14`.
+- **Part (b) (Independent quadrature for $\beta = 4, 6\times 6$ Gram matrix):** Replacing the script's `(28-pt midpoint, GL48, GL32)` grid with an independent Gauss-Legendre grid `GL(40, 64, 44)` reproduced positivity of the $\beta = 4, c_{\mathrm{sp}} = 4.0$, $6\times 6$ class Gram matrix: $\lambda_{\min} = +1.67147169\times 10^{-11} > 0$, $\lambda_{\max} = 4.78116942\times 10^{-2}$.
+- **Part (c) (Independent Haar quadrature, worst-case $+\Omega(\beta)$ overshoot, & Section 12 negative points):** An independent multi-scale dyadic/saddle composite Gauss-Legendre integrator (`n_psi=96, n_u=72` per subinterval) matched 50-digit `mpmath` $Z_1(\beta a_e)$ (`ctrl_err <= 3.64e-12` across all tested cases; `0.00` at $\beta = 4096, \alpha = 0, \gamma = \pi/2$), explicitly verified finite $\min \log \widetilde{\phi}$ (confirming genuine pointwise positivity, whereas `audit_haar_halfstep_gating.py` leaves `min_phi_tilde5/6` hardcoded to `0.0`), and matched all saved JSON `log(K~/Kex)` values to `< 1e-10`:
+  - At $\alpha = 0, \gamma = \pi/2, |A_{\mathrm{sp}}| = 4$, both $r_t = 0.25$ and $r_t = 1/\beta$ gave identical values at $\beta = 4, 64, 256, 4096$: `+0.01627167`, `+0.00230831`, `+0.00405335`, and `+0.04596755` (`+1.122255e-5 * beta`), approaching the 1D saddle asymptote $\lim_{\beta\to\infty} \beta^{-1}\log(\widetilde{K}/K_{\mathrm{ex}}) = \max_{r\in[0,1]}[3(1 - \frac{1}{2}r^2 - \frac{1}{8}r^4) + 2\sqrt{1-r^2} + r] - \sqrt{26} = +1.094225\times 10^{-5}$ (`+1.101201e-5` observed at $\beta = 16384$);
+  - Confirmed Section 12 negative points (`+0.05393075` at $\beta = 3000, \alpha = 1/12, \gamma = \pi/2$; `+0.07983052` at $\beta = 4096, \alpha = 1/10, \gamma = \pi/2$), aligned $O(1/\beta^2)$ scaling (`beta^2 * err = +0.27252 -> +0.24722`), opposite aligned `+4.685395e-6` at $\beta = 256$, and exact misaligned equality across $\beta = 4\dots 4096$.
