@@ -779,3 +779,54 @@ $$C_{\mathrm{loc}}(\Delta t) = \frac{1}{V}\sum_{\vec p \in \mathrm{BZ}_L} C_{\ve
 `verifier-21` independently verified all Section 17 claims (`#173`, `verify_sec17.py` in scratch, zero Monte Carlo sweeps, zero stray repo files):
 - Exact Haar character ratios ($1.56\times 10^{-61}$), $\int dU \chi_{1/2}^2 = 1$ ($<10^{-50}$), 3D Haar face-merge identity ($4.11\times 10^{-15}$), connected $S^2$ homology ($V-E+F=2$, edge multiplicity $2$) across straight, hopped, plane-flipped ($F=10$), and cross-cube ($F=6$) surfaces, and $S_{e_0}$ Haar couplings (`0` linear to $-1.07\times 10^{-67}$, exact `0.5` quadratic, `tube_shift` match to $4.09\times 10^{-18}$).
 - Independent 4-coset momentum contraction matching real-space FFT $G_m^2$ to $6.94\times 10^{-16}$ ($\beta=0.8$) and $3.64\times 10^{-12}$ ($\beta=1.6$), reproducing all wraparound (`2.000000` on $\kappa_2$, `0.500000` on $\kappa_3/\kappa_2$ at $\Delta t = T/2 = 12$; collapse for $\Delta t > T/2$), order-of-limits (`3629.672569` vs. `3660.601169` at $L=32, \Delta t=1200$; $64.0000$ at $L=4, \Delta t=1200$), and $\beta$-breakdown (`beta_* = 3.752195953538085`, `a(4.0)/a(2.2) = 7.86700e-3`) metrics to machine precision.
+
+
+---
+
+## 18. Exact $SU(2)$ Corrections Beyond the Continuous Spin-$\frac{1}{2}$ Tube, Time-Separation Growth, Eigenvalue Resummation vs. Obstructions, and Full Wilson vs. Diffusion Model
+
+*Script & raw outputs:* `proofs/audit_sec18_wilson_corrections.py` (`0.857s`, **zero Monte Carlo sweeps**), `proofs/results_sec18_wilson_corrections.json`, independently audited by `verifier-22` (`#176`). Corrects Section 17 by separating the exact fixed-$\Delta t$ leading coefficient from the Section 17 diffusion-model predictions and replacing Section 17.2's false center-flux claim.
+
+### 18.1 Disproving the Center-Flux Claim & Smallest Allowed Connected Contributions
+
+1. **Correction to Section 17.2 (Why center-flux conservation does *not* force a continuous spin-$1/2$ tube):**
+   - $O_{E^{++}}(\vec x, t) = \frac{1}{2}\mathrm{tr}\,U_{12}(\vec x, t) - \frac{1}{2}\mathrm{tr}\,U_{13}(\vec x, t)$ is invariant under all global $\mathbb{Z}_2$ center transformations $U_0(\vec x, t) \mapsto \pm U_0(\vec x, t)$ on a constant-$t$ slice (`unlike Polyakov loops`). Its net $\mathbb{Z}_2$ electric flux crossing any hyperplane $t_0 \in (-m, +m)$ is $0 \pmod 2$.
+   - The character parity rule $\sum_{f \ni e} 2j_f \equiv 0 \pmod 2$ at every link does **not** prevent integer-spin ($j=1$) plaquettes from entering the tube or even carrying the entire bulk propagation with **zero** half-integer links across interior slices.
+2. **Exact $SU(2)$ survival of the smallest connected contributions outside the continuous spin-$\frac{1}{2}$ tube family (and full 4D order-by-order classification relative to $\frac{1}{2}u_{1/2}(\beta)^{4\Delta t}$):**
+   - **$O(\beta^1) = 0$:** No single $j=1/2$ plaquette can satisfy $\mathbb{Z}_2$ link parity, and on an interior spatial plaquette $P_t$, $\int_{SU(2)} dP\,\chi_{1/2}(P)^3 = 0$.
+   - **$O(\beta^2) = O(u_1(\beta))$ — smallest higher-spin correction (`exact`):** Replacing $j=0$ on any single spatial plaquette $P_{12}(\vec 0, t)$ or $P_{13}(\vec 0, t)$ ($t \in \{0, \dots, \Delta t\}$) with **$j=1$** (`weight 3 u_1(\beta)\chi_1`) survives exact Haar integration because $\int_{SU(2)} dP\,\chi_{1/2}(P)^2\chi_1(P) = +1$ (verified via 50-digit Weyl quadrature and the 120-element `2I` 5-design to $10^{-12}$, whereas $\int dP\,\chi_{1/2}^2\chi_{3/2} = 0$). On the isolated $1\times 1$ cylinder, $M_{0,0} = \int dP\,\chi_{1/2}^2 W_{\mathrm{sp}} = 1 + 3u_1(\beta)$ exactly to all orders in $\beta$, yielding the exact $O(\beta^2)$ relative correction:
+     $$\Delta_{\beta^2}(\Delta t) = +3(\Delta t + 1)\,u_1(\beta) = \frac{3}{8}(\Delta t + 1)\beta^2 + O(\beta^4).$$
+     *(Section 17.1 wrongly wrote $1 + O(u_{1/2}^4)$ for the subleading correction at fixed $\Delta t$.)*
+   - **$O(\beta^3) = 0$:** Half-integer/integer parity forbids $O(\beta^3)$.
+   - **$O(\beta^4)$ (`within` continuous $j=1/2$ family + double $j=1$ caps):**
+     - $12\Delta t$ external side-face bumps (`removing 1 side face, adding 5 external faces of an adjacent 3-cube`, $+12\Delta t\,u_{1/2}(\beta)^4$, all 12 checked by `S^2` homology);
+     - $\Delta t + 1$ plane-flips $P_{12} \leftrightarrow P_{13}$ across $[0,1]^3$ (`- (\Delta t + 1)\,u_{1/2}(\beta)^4`, `S^2` homology verified for both endpoint and $\Delta t = 2$ interior $t=1$ flips);
+     - Double $j=1$ spatial caps $\binom{\Delta t + 1}{2}(3u_1)^2$.
+   - **$O(\beta^6)$ branching & 1-step $j=1$ neck (`breaking` continuous $j=1/2$ flux):**
+     - *External branched cube on a side face $P_{10}$:* changing $P_{10}$ to $j=1$ ($3u_1\chi_1$) and attaching $5$ $j=1/2$ faces of an external 3-cube contracts the 5-face box to $2 u_{1/2}^5 \chi_{1/2}(P_{10})$, fusing via $\int dP_{10}\,\chi_{1/2}^2\chi_1 = 1$ to exact relative weight $3u_1(\beta)u_{1/2}(\beta)^4$ per external cube ($12\Delta t$ locations $\implies 36\Delta t\, u_1 u_{1/2}^4$, `1.928443e-6` per cube at $\beta = 0.4$).
+     - *1-step $j=1$ neck breaking ALL $j=1/2$ flux across slice $t_0 + \frac{1}{2}$:* converting all $4$ side faces of step $[t_0, t_0+1]$ to $j=1$ ($u_1^4$) and capping $P(t_0), P(t_0+1)$ with $j=1/2$ ($2u_{1/2}$ via $\int dP\,\chi_{1/2}^2\chi_1 = 1$) survives at exact relative weight $8.108600\times 10^{-7}$ per step (`~ 4 u_1^4 / u_{1/2}^2`) at $\beta = 0.4, \Delta t = 3$.
+   - **Pure $j=1$ bulk-free counterexample (`O(\beta^{8\Delta t + 2})`):** Fusing observables $A, B$ with their own Boltzmann weights ($u_{1/2}\chi_1$) and connecting $t=0$ to $t=\Delta t$ purely via $4\Delta t$ $j=1$ side faces (zero $j=1/2$ links anywhere in the bulk) survives at exact amplitude $1.422948\times 10^{-28}$ vs. leading $2u_{1/2}^2 u_1^{4\Delta t} = 1.350083\times 10^{-28}$ at $\beta = 0.4, \Delta t = 3$.
+   - **Finite-$T$ temporal wraparound:** On a periodic torus of temporal extent $T$, the backward $j=1/2$ tube adds $\frac{1}{2}u_{1/2}(\beta)^{4(T-\Delta t)}$ (`4.379726e-21` at $\beta = 0.4, T=8, \Delta t = 3$).
+
+### 18.2 Time-Separation Growth, Eigenvalue Resummation, and First Obstructions
+
+Expanding $\frac{C_{\mathrm{loc}}(\Delta t)}{\frac{1}{2}u_{1/2}(\beta)^{4\Delta t}}$ at fixed $\Delta t$ is **not uniform in $\Delta t$** because the spatial-cap ($3u_1$), bump ($12 u_{1/2}^4$), and flip ($-u_{1/2}^4$) coefficients grow linearly with $\Delta t$ (and higher powers grow like $\Delta t^k$):
+- On the exact $1\times 1$ cylinder ($j \le 3$, converged to $< 10^{-15}$ vs. $j \le 6$) at $\beta = 0.8$:
+  - `exact / lead` grows to `4.7457` at $\Delta t = 20$ and `9.9623` (`+896.2%`) at $\Delta t = 30$, where linear truncation $1 + 3(\Delta t+1)u_1$ (`3.3849`) and quadratic truncation (`6.1369`) both break down.
+  - Resumming inside the exact sector transfer matrix $T_{\mathrm{col}}(\beta) = \mathrm{diag}(u_j^2)\,M\,\mathrm{diag}(u_j^2)$ absorbs all secular $(\Delta t)^k$ terms into its leading eigenvalue $\lambda_{\mathrm{col}}(\beta) = u_{1/2}(\beta)^4\bigl(1 + 3u_1(\beta) + O(u_1^4/u_{1/2}^2)\bigr)$: `exact / (c0 * lam0^Dt) = 1.000000000000` for $\Delta t \ge 2$.
+  - In full 4D at **zero momentum** ($\vec p = \vec 0$) and $\beta < \beta_{\mathrm{OS/KP}}$, cluster expansion absorbs all connected decorations into the isolated $E^{++}$ eigenvalue $\lambda_{E^{++}}(\vec 0;\beta) = u_{1/2}^4\bigl(1 + 3u_1 + 11u_{1/2}^4 + O(\beta^6)\bigr)$ (split below $A_1^{++}$ by $2u_{1/2}^4$ from the flip matrix).
+
+**First Obstructions Against Uniform Absorption:**
+1. **Obstruction A (Local correlator $C_{\mathrm{loc}}(\Delta t)$ vs. any single transfer eigenvalue in $V = \infty$):**
+   Even where every $\vec p$-block has an isolated eigenvalue, spatial hopping ($O(u_{1/2}^8)$ return hops) widens $\lambda_{E^{++}}(\vec p)$ into a 3D momentum band. Integrating over $\vec p \in [-\pi,\pi]^3$ leaves an irreducible $\Delta t^{-3/2}$ power-law prefactor in $V \to \infty$ (cannot be absorbed into a single exponential $\lambda_*^{\Delta t}$): at $\beta = 1.6, L=64$ (matching $L=128$) and $\Delta t = 1200$, $C_{\mathrm{loc}}(\Delta t)/\bigl(c\,\lambda_{E^{++}}(\vec 0)^{\Delta t}\bigr) = 4.6989\times 10^{-4}$ vs. $(4\pi c_{\mathrm{hop,4D}}\Delta t)^{-3/2} = 4.6392\times 10^{-4}$ (`ratio 1.0129`).
+2. **Obstruction B (Full Wilson theory vs. Section 17 diffusion model convergence):**
+   - **Important clarification:** Section 17's $\beta_* = 3.7522$ (`where 6 u_{1/2}^4 = 1`) was **only a positivity breakdown of the Section 17 toy diffusion kernel** $W(\vec p) = u_{1/2}^4 + 2 u_{1/2}^8 \sum_i \cos p_i$, which omitted both the $O(\beta^2)$ spin-1 caps ($3u_1$) and the $O(\beta^4)$ side bumps ($12 u_{1/2}^4$) and plane flips ($-u_{1/2}^4$). It is **NOT** a convergence threshold of Wilson lattice gauge theory.
+   - In **full 4D Wilson theory**, the omitted 1-step relative corrections already reach $O(1)$ well below $\beta_* = 3.7522$:
+     - $3u_1(\beta) + 11u_{1/2}(\beta)^4 = 1$ at **$\beta = 2.2216$** (right at the 4D $SU(2)$ crossover $\beta \approx 2.2$, where Section 17's toy term $6u_{1/2}^4 = 0.2793$ is $3.5\times$ smaller);
+     - $12 u_{1/2}(\beta)^4 = 1$ (side-face bumps alone) at **$\beta = 2.7351$**; and at $\beta_* = 3.7522$, $3u_1 + 11u_{1/2}^4 = 2.7899$ (`almost 3x` the leading weight per time step). Rigorous Osterwalder–Seiler cluster convergence fails strictly below crossover $\beta \approx 2.2$.
+
+### 18.3 Independent Reproduction Check
+
+`verifier-22` independently verified all Section 18 results (`#176`, `verify_sec18.py` in scratch, `1.137s`, zero Monte Carlo sweeps, zero stray repo files):
+- Verified $\mathbb{Z}_2$ center-flip invariance of $O_{E^{++}}$, all 50-digit Weyl / `2I` slice integrals (`0` for $\chi_{1/2}^3$ and $\chi_{1/2}^2\chi_{3/2}$; `1` for $\chi_{1/2}^2\chi_1$ and $\chi_1^3$), connected $S^2$ homology for $\Delta t=2$ interior flip ($V=16,E=28,F=14$), endpoint flip, and all 12 side-face bumps at $\Delta t=1$ ($F=10$), exact `2I` link contraction for `3*u_1*u_{1/2}^4` branched cubes, and $\beta=0.4, \Delta t=3$ neck/pure-$j=1$/wraparound numbers.
+- Confirmed $j_{\max}=3$ vs. $j_{\max}=6$ cylinder convergence ($< 10^{-15}$), $\beta=0.8$ `exact/lead = 4.7457` ($\Delta t=20$) and `9.9623` ($\Delta t=30$) vs. `exact/(c0*lam0^Dt) = 1.000000000000`, Obstruction A (`4.6989e-4` at $L=64, 128$ vs. `4.6392e-4`), Obstruction B threshold roots ($\beta = 2.2216$, $2.7351$, and toy $\beta_* = 3.7522$), and all JSON fields to $< 10^{-11}$.
