@@ -814,19 +814,65 @@ Expanding $\frac{C_{\mathrm{loc}}(\Delta t)}{\frac{1}{2}u_{1/2}(\beta)^{4\Delta 
 - On the exact $1\times 1$ cylinder ($j \le 3$, converged to $< 10^{-15}$ vs. $j \le 6$) at $\beta = 0.8$:
   - `exact / lead` grows to `4.7457` at $\Delta t = 20$ and `9.9623` (`+896.2%`) at $\Delta t = 30$, where linear truncation $1 + 3(\Delta t+1)u_1$ (`3.3849`) and quadratic truncation (`6.1369`) both break down.
   - Resumming inside the exact sector transfer matrix $T_{\mathrm{col}}(\beta) = \mathrm{diag}(u_j^2)\,M\,\mathrm{diag}(u_j^2)$ absorbs all secular $(\Delta t)^k$ terms into its leading eigenvalue $\lambda_{\mathrm{col}}(\beta) = u_{1/2}(\beta)^4\bigl(1 + 3u_1(\beta) + O(u_1^4/u_{1/2}^2)\bigr)$: `exact / (c0 * lam0^Dt) = 1.000000000000` for $\Delta t \ge 2$.
-  - In full 4D at **zero momentum** ($\vec p = \vec 0$) and $\beta < \beta_{\mathrm{OS/KP}}$, cluster expansion absorbs all connected decorations into the isolated $E^{++}$ eigenvalue $\lambda_{E^{++}}(\vec 0;\beta) = u_{1/2}^4\bigl(1 + 3u_1 + 11u_{1/2}^4 + O(\beta^6)\bigr)$ (split below $A_1^{++}$ by $2u_{1/2}^4$ from the flip matrix).
+  - In full 4D at **zero momentum** ($\vec p = \vec 0$) and $\beta < \beta_{\mathrm{OS/KP}}$, cluster expansion absorbs connected and disconnected decorations into the isolated $E^{++}$ eigenvalue $\lambda_{E^{++}}(\vec 0;\beta)/\lambda_{\mathrm{vac}}$ (corrected in Section 19 below against Eq. 2.15 of `arXiv:0710.0512` to $u^4(1 - 2u^2 + \frac{32}{3}u^4 + O(u^6))$, rather than $u^4(1 + 3u_1 + 11u^4)$).
 
 **First Obstructions Against Uniform Absorption:**
 1. **Obstruction A (Local correlator $C_{\mathrm{loc}}(\Delta t)$ vs. any single transfer eigenvalue in $V = \infty$):**
    Even where every $\vec p$-block has an isolated eigenvalue, spatial hopping ($O(u_{1/2}^8)$ return hops) widens $\lambda_{E^{++}}(\vec p)$ into a 3D momentum band. Integrating over $\vec p \in [-\pi,\pi]^3$ leaves an irreducible $\Delta t^{-3/2}$ power-law prefactor in $V \to \infty$ (cannot be absorbed into a single exponential $\lambda_*^{\Delta t}$): at $\beta = 1.6, L=64$ (matching $L=128$) and $\Delta t = 1200$, $C_{\mathrm{loc}}(\Delta t)/\bigl(c\,\lambda_{E^{++}}(\vec 0)^{\Delta t}\bigr) = 4.6989\times 10^{-4}$ vs. $(4\pi c_{\mathrm{hop,4D}}\Delta t)^{-3/2} = 4.6392\times 10^{-4}$ (`ratio 1.0129`).
 2. **Obstruction B (Full Wilson theory vs. Section 17 diffusion model convergence):**
-   - **Important clarification:** Section 17's $\beta_* = 3.7522$ (`where 6 u_{1/2}^4 = 1`) was **only a positivity breakdown of the Section 17 toy diffusion kernel** $W(\vec p) = u_{1/2}^4 + 2 u_{1/2}^8 \sum_i \cos p_i$, which omitted both the $O(\beta^2)$ spin-1 caps ($3u_1$) and the $O(\beta^4)$ side bumps ($12 u_{1/2}^4$) and plane flips ($-u_{1/2}^4$). It is **NOT** a convergence threshold of Wilson lattice gauge theory.
-   - In **full 4D Wilson theory**, the omitted 1-step relative corrections already reach $O(1)$ well below $\beta_* = 3.7522$:
-     - $3u_1(\beta) + 11u_{1/2}(\beta)^4 = 1$ at **$\beta = 2.2216$** (right at the 4D $SU(2)$ crossover $\beta \approx 2.2$, where Section 17's toy term $6u_{1/2}^4 = 0.2793$ is $3.5\times$ smaller);
-     - $12 u_{1/2}(\beta)^4 = 1$ (side-face bumps alone) at **$\beta = 2.7351$**; and at $\beta_* = 3.7522$, $3u_1 + 11u_{1/2}^4 = 2.7899$ (`almost 3x` the leading weight per time step). Rigorous Osterwalder–Seiler cluster convergence fails strictly below crossover $\beta \approx 2.2$.
+   - **Important clarification:** Section 17's $\beta_* = 3.7522$ (`where 6 u_{1/2}^4 = 1`) was **only a positivity breakdown of the Section 17 toy diffusion kernel** $W(\vec p) = u_{1/2}^4 + 2 u_{1/2}^8 \sum_i \cos p_i$, which omitted the $O(\beta^2)$ spin-1 caps, disconnected cross-plane terms (`-4u^2`, see Section 19), and the $O(\beta^4)$ side bumps/hops/flips. It is **NOT** a convergence threshold of Wilson lattice gauge theory.
+   - *(Correction / retraction in Section 19: Section 18 previously also cited the omitted 1-step root $\beta = 2.2216$ of $3u_1 + 11u_{1/2}^4 = 1$ and $12u_{1/2}^4 = 1$ at $\beta = 2.7351$ alongside an unproved claim regarding the 4D $SU(2)$ Wilson crossover / Osterwalder–Seiler threshold; that unproved crossover threshold claim is removed pending proof of the true Wilson analyticity radius.)*
 
 ### 18.3 Independent Reproduction Check
 
 `verifier-22` independently verified all Section 18 results (`#176`, `verify_sec18.py` in scratch, `1.137s`, zero Monte Carlo sweeps, zero stray repo files):
 - Verified $\mathbb{Z}_2$ center-flip invariance of $O_{E^{++}}$, all 50-digit Weyl / `2I` slice integrals (`0` for $\chi_{1/2}^3$ and $\chi_{1/2}^2\chi_{3/2}$; `1` for $\chi_{1/2}^2\chi_1$ and $\chi_1^3$), connected $S^2$ homology for $\Delta t=2$ interior flip ($V=16,E=28,F=14$), endpoint flip, and all 12 side-face bumps at $\Delta t=1$ ($F=10$), exact `2I` link contraction for `3*u_1*u_{1/2}^4` branched cubes, and $\beta=0.4, \Delta t=3$ neck/pure-$j=1$/wraparound numbers.
 - Confirmed $j_{\max}=3$ vs. $j_{\max}=6$ cylinder convergence ($< 10^{-15}$), $\beta=0.8$ `exact/lead = 4.7457` ($\Delta t=20$) and `9.9623` ($\Delta t=30$) vs. `exact/(c0*lam0^Dt) = 1.000000000000`, Obstruction A (`4.6989e-4` at $L=64, 128$ vs. `4.6392e-4`), Obstruction B threshold roots ($\beta = 2.2216$, $2.7351$, and toy $\beta_* = 3.7522$), and all JSON fields to $< 10^{-11}$.
+
+
+---
+
+## 19. Vacuum-Normalized Eigenvalue Ratio $u^4(1 - 2u^2 + O(u^4))$, Isolated Cylinder Schur-Complement + Higher-Spin Bounds, Disconnected Cross-Plane Pairs in Full 4D $E^{++}$, and the $O(u^4)$ Series
+
+*Script & raw outputs:* `proofs/audit_sec19_eigenvalue_and_E_sector.py` (`25.986s`, **zero Monte Carlo sweeps**), `proofs/results_sec19_eigenvalue_and_E_sector.json`, independently audited by `verifier-23` (`#179`). Corrects Section 18's claimed full Wilson coefficient against Eq. 2.15 of Langelage–Münster–Philipsen (`arXiv:0710.0512`, *JHEP* 07 (2008) 036) and removes the unproved Wilson crossover threshold claim.
+
+### 19.1 Correction to Eq. 2.15 of `arXiv:0710.0512` and Isolated-Cylinder Schur Complement with Bounded Higher Spins
+
+1. **Exact Bessel inversion & isolated $\{\chi_0, \chi_{1/2}\}$ block:**
+   With $u(\beta) = I_2(\beta)/I_1(\beta)$ and $u_1(\beta) = I_3(\beta)/I_1(\beta)$, exact SymPy inversion gives:
+   $$3u_1(u) = 2u^2 + \frac{2}{3}u^4 + \frac{16}{45}u^6 + \frac{8}{45}u^8 + O(u^{10}).$$
+   On the isolated $1\times 1$ single-plaquette cylinder $T_{\mathrm{col}} = D^{1/2} M D^{1/2}$ ($D = \mathrm{diag}(u_j^4)$, $M_{a,b} = \int_{SU(2)} dP\,\chi_a W_{\mathrm{sp}}\chi_b$), the $\{\chi_0, \chi_{1/2}\}$ subblock $T_{AA}$ has exact entries:
+   $$T_{00} = 1, \qquad T_{01} = 2u^3, \qquad T_{11} = u^4\bigl(1 + 3u_1(u)\bigr) = u^4\left(1 + 2u^2 + \frac{2}{3}u^4 + O(u^6)\right).$$
+   - Because $T_{01} = 2u^3 \neq 0$, the Schur complement for the excited state subtracts $\frac{T_{01}^2}{T_{00} - \lambda_1} = 4u^6(1 + O(u^4)) = u^4(4u^2 + 0\cdot u^4 + O(u^6))$, **reversing the sign of the $u^2$ coefficient** (`+2u^2 - 4u^2 = -2u^2`) while $\lambda_0 = 1 + 4u^6 + O(u^{10})$:
+     $$\frac{\lambda_1^{(2\times 2)}}{\lambda_0^{(2\times 2)}} = u^4\left(1 - 2u^2 + \frac{2}{3}u^4 - \frac{344}{45}u^6 + O(u^8)\right), \qquad -\ln\!\left(\frac{\lambda_1^{(2\times 2)}}{\lambda_0^{(2\times 2)}}\right) = -4\ln u + 2u^2 + \frac{4}{3}u^4 + \frac{404}{45}u^6 + O(u^8).$$
+2. **Rigorous operator-norm bound on all higher-spin channels $B = \{j \ge 1\}$:**
+   In $L^2(SU(2), dP)$, Parseval gives $\|M(\beta)\|_2 = \sup_{P} W_{\mathrm{sp}}(P) = \frac{\beta e^\beta}{2I_1(\beta)}$, and monotonicity $u_j(\beta) \le u_1(\beta)$ ($j \ge 1$) implies
+   $$\|T_{BB}\|_2 \le \frac{\beta e^\beta}{2I_1(\beta)}\,u_1(\beta)^4 = O(u^8), \qquad \|(T_{AB})_{0,\cdot}\|_2 = O(u^6), \qquad \|(T_{AB})_{1/2,\cdot}\|_2 = O(u^7).$$
+   Whenever $\|T_{BB}\|_2 < \frac{1}{2}\lambda_1^{(2\times 2)}$ (verified explicitly across $\beta \in [0.05, 1.6]$, e.g., at $\beta = 0.4$: $\|T_{BB}\|_2 = 1.936\times 10^{-9} \le 2.776\times 10^{-9}$; at $\beta = 1.6$: $9.282\times 10^{-5} \le 2.626\times 10^{-4}$), the Schur-complement shift $|\lambda_1^{\mathrm{full}} - \lambda_1^{(2\times 2)}|$ is bounded by $\|T_{AB}\|_F^2 / (\lambda_1^{(2\times 2)} - \|T_{BB}\|_{\mathrm{bound}})$, with exact leading asymptote $\frac{64}{81} u^{10} \approx 0.790\,u^{10} = u^4\cdot O(u^6)$ (verified numerically up to $j_{\max}=6$: $|\lambda_1^{\mathrm{full}} - \lambda_1^{(2\times 2)}|/u^{10} = 0.790$ at $\beta = 0.05$ and $0.854$ at $\beta = 1.6$; $(\lambda_1/\lambda_0/u^4 - 1)/u^2 = -1.999896$ at $\beta = 0.05$). Hence no higher-spin channel $j \ge 1$ enters at $O(u^2)$ or $O(u^4)$.
+
+### 19.2 Actual $\sigma_{23}$-Odd $E^{++}$ Sector in Full 4D (`No` Direct Vacuum Mixing) & $O(u^4)$ Coefficient
+
+In full 4D Wilson theory, the $\sigma_{23}$-odd $E^{++}$ sector is strictly orthogonal to the $\sigma_{23}$-even vacuum ($\langle \Omega | T_{\mathrm{4D}} | E \rangle = 0$ identically), so the isolated-cylinder $T_{01} = 2u^3$ mechanism **cannot** survive as direct vacuum mixing. Instead, the **exact same $-4u^2$ reversal** arises from cross-plane disconnected tube pairs on the **two-plaquette pair** $(P_{12}(\vec x), P_{13}(\vec x))$:
+1. **Edge-sharing factorization & 2-plaquette block $T_{\mathrm{1p}} \otimes T_{\mathrm{1p}}$:**
+   $P_{12}(\vec 0, t)$ and $P_{13}(\vec 0, t)$ share a single link $e_1 = (\vec 0, t; \mu=1)$, across which exact $SU(2)$ Haar integration factorizes identically (verified on `2I` to max deviation $2.11\times 10^{-13}$). On the tensor product $T_{\mathrm{1p}} \otimes T_{\mathrm{1p}}$ (confirmed $\langle \Omega_{12},\Omega_{13} | T_{\mathrm{1p}}\otimes T_{\mathrm{1p}} | E\rangle = 0$), the single-plaquette cap-to-vacuum amplitude $T_{01} = 2u^3$ mediates the orthogonal cross-plane transition $|P_{12}\rangle|\Omega_{13}\rangle \leftrightarrow |\Omega_{12}\rangle|P_{13}\rangle$ at $+4u^6$ (`while same-plane collision forbids it on a single plaquette, leaving 1 + 3u_1`), so projection onto $|E\rangle = \frac{1}{\sqrt{2}}(|\psi_1\rangle|\psi_0\rangle - |\psi_0\rangle|\psi_1\rangle)$ reverses the sign:
+   $$\frac{\lambda_E^{(2\mathrm{p})}}{\lambda_{\mathrm{vac}}^{(2\mathrm{p})}} = \frac{T_{11}T_{00} - T_{01}^2 + O(u^{10})}{\lambda_{\mathrm{vac}}^2} = u^4\left(1 - 2u^2 + \frac{2}{3}u^4 + O(u^6)\right),$$
+   yielding connected correlators $C_E^{(2\mathrm{p})}(\Delta t)/(\frac{1}{2}u^{4\Delta t}) = 1 - 4u^2 + \frac{16}{3}u^4$ ($\Delta t=1$), $1 - 6u^2 + 14u^4$ ($\Delta t=2$), and $1 - 8u^2 + \frac{80}{3}u^4$ ($\Delta t=3$). Diagrammatically, at $\vec x \neq \vec 0$ all four disconnected cap pairs cancel $1 + 1 - 1 - 1 = 0$, whereas at $\vec x = \vec 0$ same-plane breaks collide (`0` disconnected cap-pair) while the two cross-plane breaks survive with relative weight $-4u^2$ per slice.
+2. **Full 4D connected $O(u^4)$ $S^2$ diagrams & next coefficient:**
+   Exhaustive 4D $S^2$ surface enumeration (`all` with $\chi=2$ and edge degree $2$) starting from $P_{12}(\vec 0, 0)$ at $\vec p = \vec 0$ gives:
+   - $\Delta t = 0$ ($1$-cube): `P12: 2, P13: 4, P23: 4` $\implies E^{++} = -2$, $A_1^{++} = 10$;
+   - $\Delta t = 1$ ($2$-cube, $44$ surfaces): `P12: 20, P13: 12, P23: 12` $\implies E^{++} = +8$, $A_1^{++} = 44$;
+   - $\Delta t = 2$ ($3$-cube, $78$ surfaces): `P12: 38, P13: 20, P23: 20` $\implies E^{++} = +18$, $A_1^{++} = 78$.
+   Notice every step adds exact slice-slab increments $(12\text{ bumps} + 6\text{ hops} - 8\text{ flips}) = +10\,u^4$ in $E^{++}$ and $+34\,u^4$ in $A_1^{++}$ (`consistent with S_1 = (2,4,4), T_1 = (16,4,4)`). Combining with the 2-plaquette block ($+2u^2 + \frac{4}{3}u^4$ in $-\ln\lambda$):
+   $$\frac{\lambda_{E^{++}}(\vec 0; u)}{\lambda_{\mathrm{vac}}(u)} = u^4\left(1 - 2u^2 + \frac{32}{3}u^4 + O(u^6)\right), \qquad m_{E^{++}}(u) = -4\ln u + 2u^2 - \frac{26}{3}u^4 + O(u^6),$$
+   and in the $A_1^{++}$ scalar channel ($P_{12} + P_{13} + P_{23}$):
+   $$\frac{\lambda_{A_1^{++}}(\vec 0; u)}{\lambda_{\mathrm{vac}}(u)} = u^4\left(1 - 2u^2 + \frac{104}{3}u^4 + O(u^6)\right), \qquad m_{A_1^{++}}(u) = -4\ln u + 2u^2 - \frac{98}{3}u^4 + O(u^6),$$
+   recovering Eq. 2.15 ($m_E = -4\ln u + 2u^2 + O(u^4)$) and positive $E^{++}\text{–}A_1^{++}$ splitting $m_{E^{++}} - m_{A_1^{++}} = +24 u^4 + O(u^6) > 0$.
+
+### 19.3 Retraction of Unproved Wilson Crossover Threshold Claim
+Removed the unproved Section 18.2 claim tying $\beta = 2.2216$ to the 4D $SU(2)$ Wilson crossover / Osterwalder–Seiler convergence threshold; only rigorous isolated-cylinder Schur bounds ($\|T_{BB}\|_2 < \frac{1}{2}\lambda_1^{(2\times 2)}$ for $\beta \le 1.6$), the distinction against Section 17's toy diffusion kernel threshold $\beta_* = 3.7522$, and the verified strong-coupling series through $O(u^4)$ are asserted.
+
+### 19.4 Independent Reproduction Check
+
+`verifier-23` independently verified all Section 19 derivations (`#179`, scratch `verify_sec19.py`, `2.692s`, zero Monte Carlo sweeps, zero stray repo files) using exact Clebsch–Gordan Bessel sums $M_{a,b} = \sum_{k=|a-b|}^{a+b}(2k+1)u_k(\beta)$:
+- Confirmed all SymPy cylinder expansions ($2\times 2$ and $3\times 3$ through $u^6$), exact $\frac{64}{81}u^{10}$ leading $j\ge 1$ Schur shift, and rigorous $\|T_{BB}\|_2$ / Schur-shift bounds across $\beta \in [0.05, 1.6]$ (`< 1e-12`).
+- Confirmed `2I` edge-sharing factorization (`max dev 8.46e-13`), $\langle\Omega|T_{\mathrm{2p}}|E\rangle = 0$, $2$-plaquette correlators ($\Delta t=1,2,3$), and exact $4\mathrm{D}$ connected $S^2$ counts on $[-2,2]^3$ ($E^{++} = [-2, 8, 18]$, $A_1^{++} = [10, 44, 78]$), yielding $m_E = -4\ln u + 2u^2 - \frac{26}{3}u^4 + O(u^6)$ and $m_{A_1} = -4\ln u + 2u^2 - \frac{98}{3}u^4 + O(u^6)$ (*noting that `M_A[1,1]` in line 273 of `audit_sec19` used `2u` instead of `4u` from CG `chi_{1/2}^3 = 2 chi_{1/2} + chi_{3/2}`, which only enters overlap $c_{\mathrm{ov}}$ at $O(u^5)$ and leaves all $O(u^4)$ correlators and eigenvalues unchanged*).
