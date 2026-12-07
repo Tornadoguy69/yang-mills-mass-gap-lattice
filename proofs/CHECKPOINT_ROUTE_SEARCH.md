@@ -195,3 +195,57 @@ Audited [Wilson-Midpoint-Equivalence.md](file:///D:/yang-mills-mass-gap-lattice/
   1. **Loss of $1/N_s$ chessboard factor & extensive fluctuations:** Eliminating $M \sim N_s$ links across side-4 blocks exhausts spatial chessboard dissemination ($N_s \to N_s/M \to 1$), making the chessboard pressure scale as $\Theta(M) = \Theta(L^3)$ (or $\Theta((\ell/a)^3)$ per physical block). Centering $\tilde{R}_e$ also sacrifices nonnegativity (preventing direct nonnegative chessboard tilting) and still leaves extensive vacuum fluctuations ($\sim \sqrt{|\Omega|}/\beta \sim (\ell/a)^{3/2}/\beta \to \infty$ as $a \to 0$) uncontrolled without connected cumulant / renormalization cancellation.
   2. **Non-Wilson multi-link couplings & broken iteration:** Integrating out $\ge 2$ adjacent links generates non-Wilson multi-plaquette interactions, violating the single-plaquette Wilson structure required to re-apply `Wilson-Quadratic-Pressure.md` at RG blocking step $k \ge 1$.
   3. **Exact Next Open Problem:** Replace naive $O(|\Omega|/\beta)$ volume summation of the 1-link `(S)` bound by a genuine multi-link / RG blocking control (e.g. Balaban-style small/large-field polymer expansion with running $\beta_{\mathrm{eff}}$ and local counterterms) controlling connected multi-link cumulants without assuming a mass gap.
+
+---
+
+## 8. Independent Audit: Sharp Absolute One-Link Obstruction & Signed / Centered Layer Probe
+
+Audited [Wilson-Absolute-Layer-Obstruction.md](file:///D:/yang-mills-mass-gap-lattice/Wilson-Absolute-Layer-Obstruction.md) and [audit_absolute_layer_and_signed.py](file:///D:/yang-mills-mass-gap-lattice/proofs/audit_absolute_layer_and_signed.py) (`14.86s`, exit 0; zero mass-gap assumption).
+
+*(Audit note on missing cited files: `Wilson-Absolute-Layer-Obstruction.md` cites `Wilson-Energy-Form-and-Parallel-Layer.md` (line 40, for the $N = L^3/4$ middle-slice parallel layer) and an unnamed companion script (line 46). Neither file is present in the repository; all geometric and analytic steps of the proof were independently verified in [audit_absolute_layer_and_signed.py](file:///D:/yang-mills-mass-gap-lattice/proofs/audit_absolute_layer_and_signed.py).)*
+
+### 8.1 What is Proved Unconditionally (`Wilson-Absolute-Layer-Obstruction.md`)
+
+1. **Unique Outer Link & Conditional $S^3$ Density (Step 1):**
+   - For a link $e$ at $x_0$ in direction $\mu=0$ on a 4D periodic torus of side $L \ge 4$, the parallel opposite edge $e' = (x_0 + \hat{1}, 0)$ occurs once in $A_1$ ($\nu=1, +1$) and zero times in $A_2, \dots, A_6$.
+   - Conditioning on all links other than $e'$, the six plaquettes incident to $e'$ give conditional Haar density proportional to $\exp(\lambda \, q_{e'} \cdot n)$ on $S^3$ with $0 \le \lambda \le 6\beta$. Because left/right multiplication by fixed unit quaternions and quaternion inversion are orthogonal transformations on $S^3$, $A_1$ obeys the exact same conditional density family with the same $\lambda \le 6\beta$ (and possibly rotated direction).
+2. **Layer-Cake Cap Domination, MLR, and Uniform Conditional Lower Bound on $D$ (Step 2):**
+   - With $S = A_2 + \dots + A_6$ and $D_5 = \sum_{2 \le i < j \le 6}(1 - A_i \cdot A_j) \ge 0$, $|S| \le 5/2$ forces $D \ge 5/2$, while $|S| > 5/2$ gives $D = D_5 + (5 - |S|) + |S|(1 - A_1 \cdot v) \ge \frac{5}{2}(1 - A_1 \cdot v)$ with $v = S/|S|$ fixed under conditioning.
+   - For fixed $\lambda$, the layer-cake representation of $\exp(\lambda q \cdot n)$ writes the density as an integral of superlevel geodesic caps centered at $n$; their intersection with the test cap $\{1 - A_1 \cdot v < K/\beta\}$ is maximized when $n = v$. On the aligned cap, the likelihood ratio in $y = 1 - A_1 \cdot v$ is decreasing in $y$, so the cap probability increases with $\lambda$ and is bounded above by its value at $\lambda = 6\beta$.
+   - Using the $S^3$ Haar deficit density $\frac{2}{\pi}\sqrt{y(2-y)}$ ($y \in [0, 2]$) and $z(6\beta) \le \sqrt{2/\pi}(6\beta)^{-3/2}$, for $\beta \ge K+1$ the interval $y \in [K/\beta, (K+1)/\beta]$ (where $y \le 1$) has numerator $\ge \frac{2}{\pi} e^{-6(K+1)} \sqrt{K}\beta^{-3/2}$, yielding
+     $$\mathbb{P}(D \ge M/\beta \mid \text{all except } e') \ge 12\sqrt{\frac{3}{\pi}}\sqrt{K}\,e^{-6(K+1)} =: c_1 > 0 \qquad \bigl(K = \tfrac{2M}{5},\; \beta \ge \beta_0 \ge K + 1\bigr).$$
+3. **Analytic Two-Regime Lower Bound on $R_e = |G(D)|$ (Step 3):**
+   - Put $k = 6$, $x = \sqrt{k^2 - 2D}$, $F(t) = \log \int_{S^3} e^{t q_0}\,d\mathrm{Haar}(q)$, and $G(D) = F(\beta x) - F(\beta k) + \beta D/k$. Using $F'(t) \ge 1 - C/t$ for all $t > 0$ (asymptotic limit $\sup_{t > 0} t(1 - F'(t)) = 3/2$; `audit_absolute_layer_and_signed.py` checks `1.499625 < 1.5011` up to $t = 10^3$ and sets $C_{\mathrm{use}} = 1.6$, $M = \max(1, 8 C_{\mathrm{use}} k) = 76.80$):
+     - **Regime 1 ($D \in [M/\beta, 9]$, $\beta \ge 1$):** Using $\sqrt{1-z} \le 1 - z/2 - z^2/8$ ($0 \le z \le 1$) and $-\log(1-z) \le 2z$ ($0 \le z \le 1/2$) with $z = 2D/k^2 \le 1/2$,
+       $$G(D) \le -\frac{\beta D^2}{2k^3} + \frac{2C}{k^2}D \le -\frac{\beta D^2}{4k^3} \le -\frac{M^2}{4k^3 \beta} =: -\frac{c_0}{\beta}.$$
+     - **Regime 2 ($D \in [9, 18]$):** From $x - k + D/k = -\frac{k}{2}(1 - x/k)^2 \le -\frac{3 - 2\sqrt{2}}{4}k < -k/32$, $F(\beta x) \le \beta x$, and $F(\beta k) \ge \beta k + \log c - \frac{3}{2}\log(\beta k)$ ($c = \frac{4}{3\pi e}$),
+       $$G(D) \le -\frac{\beta k}{32} + \frac{3}{2}\log(\beta k) - \log c \le -\frac{\beta k}{64} \qquad (\beta \ge \beta_0 \text{ sufficiently large}).$$
+   - Hence $\mathbb{P}_W(R_e \ge c_0/\beta \mid \text{all except } e') \ge c_1$, proving the $O(1/\beta)$ bound in [Fixed-Link-Staple-Errors.md](file:///D:/yang-mills-mass-gap-lattice/Fixed-Link-Staple-Errors.md) is sharp without independence assumptions. Passing to the stationary vacuum by the finite-spatial-volume transfer limit ($T \to \infty$, bounded continuous $R_e$) gives $\mathbb{E}_{\mathrm{vac}}[\sum_{e \in \text{layer}} R_e] \ge c N/\beta$ (diverging as $a^{-3}/\beta$ for a physical-volume layer when $a\beta^2$ is bounded), ruling out absolute-error layer summation.
+
+### 8.2 What is Only Numerical (`audit_absolute_layer_and_signed.py`, `14.86s`, exit 0)
+
+- **Part 1 (Exact Geometry, Symbolic, 50-Digit `mpmath`, and Cap Tail):**
+  - `4^3 \times 4` torus outer-link counts `[1, 0, 0, 0, 0, 0]` for `e' = ((0, 1, 0, 0), 0)`.
+  - `SymPy`: $x - k + D/k + \frac{k}{2}(1 - x/k)^2 \equiv 0$ and worst-case $-0.257359 < -k/32 = -0.187500$ at $D = 9$.
+  - 50-digit `mpmath`: $\sup_{t \in [10^{-2}, 10^3]} t(1 - F'(t)) = 1.499625 < 1.5011$ (monotonically approaching $3/2$: `1.4999962500` at $t = 10^5$); both regimes verified for $M = 76.80$, $c_0 = 6.8267$, $c_1^{\mathrm{lb}} = 1.439\times 10^{-81}$ ($\beta \in \{60, 100, 500\}$, Regime 2 $\le -\beta k/64$ checked at $\beta \ge 150$); and exact cap-tail check at $K = 1.0$ ($\mathbb{P}_{6\beta}(Y \ge 1/\beta) > 7.2050\times 10^{-5}$ for $\beta \in \{10, 50, 200\}$).
+- **Part 2A (4D $SU(2)$ $6^3 \times 6$ Signed vs. Absolute Probe, $\beta \in \{8, 16, 32, 64\}$):**
+  - Single-link statistics stay scale-invariant in $\beta D$ and $\beta G$:
+    - $\beta = 8$: $\mathbb{E}[\beta D] = 18.04$, $\mathbb{P}(G > 0) = 0.536$, $\mathbb{E}[\beta G] = -0.1128$, $\mathbb{E}[\beta R] = 0.2467$; 108-link layer $\mathbb{E}[\sum G] = -1.4691 \pm 0.5130$, $\mathbb{E}[\sum R] = 3.2739$.
+    - $\beta = 16$: $\mathbb{E}[\beta D] = 18.15$, $\mathbb{P}(G > 0) = 0.532$, $\mathbb{E}[\beta G] = -0.1128$, $\mathbb{E}[\beta R] = 0.2445$; 108-link layer $\mathbb{E}[\sum G] = -0.7337 \pm 0.2775$, $\mathbb{E}[\sum R] = 1.6556$.
+    - $\beta = 32$: $\mathbb{E}[\beta D] = 18.01$, $\mathbb{P}(G > 0) = 0.548$, $\mathbb{E}[\beta G] = -0.1043$, $\mathbb{E}[\beta R] = 0.2396$; 108-link layer $\mathbb{E}[\sum G] = -0.3700 \pm 0.1686$, $\mathbb{E}[\sum R] = 0.8335$.
+    - $\beta = 64$: $\mathbb{E}[\beta D] = 17.95$, $\mathbb{P}(G > 0) = 0.548$, $\mathbb{E}[\beta G] = -0.0986$, $\mathbb{E}[\beta R] = 0.2348$; 108-link layer $\mathbb{E}[\sum G] = -0.1984 \pm 0.0757$, $\mathbb{E}[\sum R] = 0.4220$.
+- **Part 2B (Exact 512-State $Q_8^3$, $a\Lambda = 0.25$):**
+  - $\beta = 2$ ($\dim 1$): $\mathbb{E}_{\mathrm{vac}}[\sum R] = 0.16122$, $\mathbb{E}_{\mathrm{vac}}[\sum G] = +0.08364$, $\|\Pi \sum R \Pi\| = 0.16122$, $\|\Pi \sum G \Pi\| = 0.08364$, $\|\Pi (\sum G - \mathbb{E}_{\mathrm{vac}}) \Pi\| = 0.00000$.
+  - $\beta = 4$ ($\dim 89$): $\mathbb{E}_{\mathrm{vac}}[\sum R] = 0.01801$, $\mathbb{E}_{\mathrm{vac}}[\sum G] = -0.01801$, $\|\Pi \sum R \Pi\| = 0.01827$, $\|\Pi \sum G \Pi\| = 0.01827$, $\|\Pi (\sum G - \mathbb{E}_{\mathrm{vac}}) \Pi\| = 0.02072$.
+  - $\beta = 6$ ($\dim 92$): $\mathbb{E}_{\mathrm{vac}}[\sum R] = 0.00803$, $\mathbb{E}_{\mathrm{vac}}[\sum G] = -0.00803$, $\|\Pi \sum R \Pi\| = 0.00803$, $\|\Pi \sum G \Pi\| = 0.00803$, $\|\Pi (\sum G - \mathbb{E}_{\mathrm{vac}}) \Pi\| = 0.01246$.
+  - *(Note: On discrete $Q_8^3$, the finite plaquette action gap suppresses $\mathbb{E}_{\mathrm{vac}}$ exponentially in $\beta$ for $\beta \ge 4$, unlike continuous 4D $SU(2)$ where $\mathbb{E}[\beta D] \sim 18$.)*
+
+### 8.3 Signed Cancellation, Centering, and What Remains Open
+
+1. **Why Un-Centered Signed Sums Still Drift by $-\Theta(N/\beta)$:**
+   With $u = \beta D$, weak-coupling expansion of $G(D)$ gives
+   $$\beta G(D) = \frac{u}{24} - \frac{u^2}{432} + O(\beta^{-1}) = \frac{u(18 - u)}{432} + O(\beta^{-1}).$$
+   Because $\mathbb{E}[\beta D] \approx 18$ sits right on the root $u = 18$, $G(D)$ changes sign across typical vacuum fluctuations (`~54%` positive, `~46%` negative), yet concavity (Jensen variance $-\operatorname{Var}(u)/432$) forces $\mathbb{E}[\beta G] \approx -0.10 < 0$. Consequently, an un-centered signed layer sum still drifts extensively by $\mathbb{E}_{\mathrm{vac}}[\sum_{e \in \text{layer}} G_e] = -\Theta(N/\beta)$ (scaling $\propto 1/\beta$ across $\beta = 8..64$ above).
+2. **What Centering Removes vs. What Remains Open:**
+   - Centering $G_e \mapsto G_e - \mathbb{E}_{\mathrm{vac}}[G_e]$ absorbs the extensive $-\Theta(N/\beta)$ vacuum energy shift.
+   - However, centering leaves two obstructions unresolved without genuine renormalization / multi-link cumulant control: (a) extensive vacuum fluctuations $\operatorname{Std}(\sum_{e \in \text{layer}} G_e) = \Theta(\sqrt{N}/\beta)$ (measured `0.5130 -> 0.2775 -> 0.1686 -> 0.0757` for 108 links across $\beta = 8..64$), which diverge as $a^{-3/2}/\beta$ on a physical layer when $a\beta^2$ is bounded; and (b) the state-dependent leading operator term $G(D_e) = \frac{1}{24} D_e - \frac{\beta}{432} D_e^2 + O(\beta^{-2})$, which in $S_{\mathrm{eff}} = S_W - \sum_e G(D_e)$ acts as a $-\frac{1}{24\beta}(\beta D_e)$ effective plaquette-pair coupling shift (plus quartic/non-Wilson multi-link terms) in excited states.
