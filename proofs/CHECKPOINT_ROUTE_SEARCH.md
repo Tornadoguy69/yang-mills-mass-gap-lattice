@@ -603,3 +603,73 @@ Ran a standalone `<10s` verification script (`verify_sec14.py` in scratch, zero 
 - **Part (b):** SymPy symbolically verified both same-sector $A_1^{++}$ coupling (explicitly isolating the positive level-repulsion term $-\frac{2 b_{01}^2}{\lambda_1(\lambda_1 - \lambda_0)} > 0$) and sector-decoupled $\Gamma \perp A_1^{++}$ ($0 \leftrightarrow 1$ repulsion vanishes; intra-$\Gamma$ repulsion enters negatively), plus the exact $\theta^4$ characteristic-polynomial identity `char_poly[theta^4] == (gap01/4)*det(P1*(T2 + 2*T1*R1*T1)*P1 - L2*I)` for 2nd-order degenerate splitting. Independent 50-digit `mpmath` 5-point $O(h^4)$ finite differences matched analytic formulas on a fresh $5\times 5$ Gram exponential tilt (`d1 err = 4.03e-16`, `d2 err = 2.43e-15`) and directly on the ratio $\log(\lambda_0/\lambda_{1,\alpha})$ for both degenerate models `D1` (1st-order split, errors $\le 2.0\times 10^{-14}$) and `D2` (2nd-order split, errors $\le 8.8\times 10^{-15}$).
 - **Part (c):** Independently constructed the 176-orbit $Q_8$ gauge-invariant basis from explicit $2\times 2$ complex $SU(2)$ matrices and exact conjugation orbits (verifying $W_p = W_m^T$ to `1e-15`, $T_0^{(512)} > 0$, and `||T_k||_2 <= ||S||_inf^k`), reproducing all saved JSON fields at $\beta = 1.0$ and $\beta = 2.0$ to `< 1e-11` and confirming 4th-order central FD (`< 1e-7`) plus Kato bounds; additionally observed $\langle \psi_0, T_1 \psi_1\rangle = +3.17\times 10^{-17}$ ($\beta=1$) and $-1.33\times 10^{-18}$ ($\beta=2$), confirming $\psi_1$ is sector-decoupled from $A_1^{++}$ in $Q_8$.
 - **Part (d):** Verified on an $N$-site tensor-product transfer operator ($N = 1, 2, 4$) that $\mathrm{d1\_vac} = N \cdot \mathrm{d1}_0$ and $\mathrm{d2\_vac} = N \cdot \mathrm{d2}_0$ grow extensively while exact $\mathrm{d1\_diff} = 0.519242$ and $\mathrm{d2\_diff} = 0.141521$ remain $O(1)$ by exact cancellation, whereas the non-uniform Kato/Schur bounds grow as $O(N)$ / $O(N^2)$ (`bnd_d1 = 2.0496 -> 3.9000 -> 7.5366`).
+
+---
+
+## 15. Independent Verification: Sparse-Layer Symmetries, Finite-Time Correlator Cumulant Cancellation, and Conditional Wilson Volume Bounds
+
+Verified [audit_layer_symmetries_and_correlator_cancellation.py](file:///D:/yang-mills-mass-gap-lattice/proofs/audit_layer_symmetries_and_correlator_cancellation.py) and [results_layer_symmetries_and_correlator_cancellation.json](file:///D:/yang-mills-mass-gap-lattice/proofs/results_layer_symmetries_and_correlator_cancellation.json) (`elapsed_sec = 1.12s` recorded in saved JSON; zero mass-gap claim, no unconditional large-$\beta$ continuum bound).
+
+### 15.1 Sparse Staple-Disjoint Layer Symmetries & Source vs. Kernel Coset Averaging
+
+On the spatial $4^3$ periodic lattice ($192 = 3 \times 4^3$ undirected spatial links), consider a single staple-disjoint sparse layer $L_1 = \{(x_1, 2j_2, 2j_3; \mu=1)\}$ (isomorphic to $\mu=0$ used in code, $|L_1| = 16$ links) under the full spatial symmetry group $G_{\mathrm{sp}} = \mathbb{Z}_4^3 \rtimes O_h$ ($|G_{\mathrm{sp}}| = 64 \times 48 = 3072$):
+
+1. **Exact stabilizer and coset index ($4^3$):**
+   - $\operatorname{Stab}_{G_{\mathrm{sp}}}(L_1) = \bigl(\mathbb{Z}_4 \times (2\mathbb{Z}_4)^2\bigr) \rtimes D_{4h}$ has exact order $16 \times 16 = 256$ (pure translation stabilizer $\mathbb{Z}_4 \times (2\mathbb{Z}_4)^2$ of order $16$; origin-fixing point stabilizer $D_{4h}$ of order $16$).
+   - Consequently $|\operatorname{Orbit}(L_1)| = 3072 / 256 = 12$, decomposing cleanly as $3 \text{ axes} \times 4 \text{ transverse parity cosets}$.
+2. **Irrep breaking ($E^{++}$) vs. coset restoration:**
+   - Counting spatial plaquettes touching $L_1$ in the three coordinate planes $(xy, xz, yz)$ gives `[32, 32, 0]`: every link in $L_1$ touches $2$ plaquettes in each longitudinal plane and $0$ in the transverse plane, producing a nonzero $E^{++}$ quadrupole imbalance $32 + 32 - 2\cdot 0 = 64$ (alongside $p_\perp = \pi$ translations) that mixes $A_1^{++}$ with $E^{++}$ and splits $O_h$ multiplets.
+   - Averaging over all $12$ cosets restores `[64/3, 64/3, 64/3]` ($E^{++}$ imbalance $= 0$) and restores full $\mathbb{Z}_L^3 \rtimes O_h$ symmetry.
+3. **Source averaging vs. kernel averaging ($1\text{st}$ vs. $2\text{nd}$ order):**
+   For coset observables $\{S_r\}_{r=1}^{|O|}$ with $\bar{S} := \frac{1}{|O|}\sum_r S_r$, define
+   $$T_{\mathrm{src}}(\theta) := \int d\mu_0\, e^{\theta \bar{S}}, \qquad T_{\mathrm{ker}}(\theta) := \frac{1}{|O|} \sum_{r \in O} \int d\mu_0\, e^{\theta S_r}.$$
+   Both $T_{\mathrm{src}}(\theta)$ and $T_{\mathrm{ker}}(\theta)$ commute with $G_{\mathrm{sp}}$ for all $\theta \in \mathbb{R}$. Expanding at $\theta = 0$:
+   - **Exact $1\text{st}$-order agreement:** $T_{\mathrm{src}}^{(1)} = \int d\mu_0\,\bar{S} = T_{\mathrm{ker}}^{(1)}$, so every simple eigenvalue (and $\frac{d}{d\theta}\log(\lambda_0/\lambda_1)\big|_0$) agrees identically among single-layer, source-averaged, and kernel-averaged transfers.
+   - **$2\text{nd}$-order coset-variance difference:**
+     $$T_{\mathrm{ker}}^{(2)} - T_{\mathrm{src}}^{(2)} = \int d\mu_0\,\mathrm{Var}_{\mathrm{coset}}(S) \ge 0 \quad (\text{entrywise}), \qquad \mathrm{Var}_{\mathrm{coset}}(S) := \frac{1}{|O|}\sum_{r \in O} (S_r - \bar{S})^2.$$
+   - **Verified on the $4$-site $C_4$ vs. $C_2$ model:** Single-coset $S_A$ breaks $C_4$ ($\|[P_{\mathrm{rot}}, T(0.2)]\|_\infty = 0.254994$) and splits the $k=1,3$ doublet ($|\lambda_2 - \lambda_3| > 0.05$), whereas both $T_{\mathrm{src}}$ and $T_{\mathrm{ker}}$ satisfy $\|[P_{\mathrm{rot}}, T(0.2)]\|_\infty = 0$ and preserve the doublet ($< 10^{-14}$). At $\theta = 0$, $\frac{d}{d\theta}\log(\lambda_0/\lambda_1)\big|_0 = -0.0033133916$ for all three (`one`, `src`, `ker`), while $\frac{d^2}{d\theta^2}\log(\lambda_0/\lambda_1)\big|_0$ differs cleanly (`one = +1.077651`, `src = -0.002012`, `ker = -0.021989`).
+
+### 15.2 Exact Finite-Time Correlator Cumulant Cancellation (Before Any Limit)
+
+Fix any finite lattice volume $V$, coupling $\beta$, and finite Euclidean time extent $M$ steps, with one tilted layer $S$ inserted between gauge-invariant observables $A = \mathcal{O}(t_1)$ and $B = \mathcal{O}(t_2)$. Define $E_\theta[X] := \frac{1}{Z(\theta)}\int d\mu_0\, e^{\theta S} X$ and the connected finite-time correlator $C_M(\theta) := E_\theta[AB] - E_\theta[A]E_\theta[B]$. Writing $\tilde{X} := X - \mathbb{E}_0[X]$ and joint cumulants $\kappa_2(A,B) := \mathbb{E}_0[\tilde{A}\tilde{B}]$, $\kappa_3(A,B,S) := \mathbb{E}_0[\tilde{A}\tilde{B}\tilde{S}]$, and
+$$\kappa_4(A,B,S,S) := \mathbb{E}_0[\tilde{A}\tilde{B}\tilde{S}^2] - \kappa_2(A,B)\,\mathrm{Var}_0(S) - 2\,\mathrm{Cov}_0(A,S)\,\mathrm{Cov}_0(B,S),$$
+the exact identities hold **before taking $M \to \infty$, $V \to \infty$, or $a \to 0$**:
+$$\left.\frac{d}{d\theta}\log C_M(\theta)\right|_{\theta=0} = \frac{\kappa_3(A,B,S)}{\kappa_2(A,B)}, \qquad \left.\frac{d^2}{d\theta^2}\log C_M(\theta)\right|_{\theta=0} = \frac{\kappa_4(A,B,S,S)}{\kappa_2(A,B)} - \left(\frac{\kappa_3(A,B,S)}{\kappa_2(A,B)}\right)^2.$$
+
+The three extensive disconnected pieces cancel algebraically at finite $(V, M, \beta)$:
+1. **$\mathbb{E}_0[S]$** cancels identically for **all** $\theta \in \mathbb{R}$ by shift invariance of $E_\theta[\cdot]$ under $S \mapsto S - \mathbb{E}_0[S]$.
+2. **$+\mathrm{Var}_0(S)\,\kappa_2(A,B)$** cancels via the partition-function denominator $Z(\theta)$ inside $\frac{d^2}{d\theta^2} E_\theta[\tilde{A}\tilde{B}]\big|_0 = \mathbb{E}_0[\tilde{A}\tilde{B}\tilde{S}^2] - \mathrm{Var}_0(S)\,\kappa_2(A,B)$.
+3. **$+2\,\mathrm{Cov}_0(A,S)\,\mathrm{Cov}_0(B,S)$** cancels via the connected subtraction $-E_\theta[\tilde{A}]E_\theta[\tilde{B}]$, whose second derivative at $\theta=0$ is $-2\,\mathrm{Cov}_0(A,S)\,\mathrm{Cov}_0(B,S)$.
+
+### 15.3 $N$-Site Product Cancellation & Coupled-Ring Spatial Decay
+
+1. **Exact $N$-site product transfer ($N \in \{1, 2, 4, 16, 64\}$, $M=4$ blocks, $A, B$ at site $0$):**
+   The vacuum mean $\mathbb{E}_0[S] = N \cdot (+0.145861)$ and variance $\mathrm{Var}_0(S) = N \cdot (+0.077193)$ grow linearly as $O(N)$ (`0.1459 -> 9.3351` and `0.0772 -> 4.9403`), whereas both `d1_logC = +0.41399004` and `d2_logC = -0.09683904` remain strictly $N$-independent to machine precision.
+2. **Coupled 1D periodic ring ($N \in \{4, 6, 8\}$, $J_{\mathrm{sp}} = 0.25$, $\kappa_t = 0.8$):**
+   While $\mathrm{Var}_0(S)$ grows linearly (`0.02089 -> 0.03117 -> 0.03972`), making the unconditional Cauchy–Schwarz centering bound grow as $O(\sqrt{N})$ (`0.06641 -> 0.08410 -> 0.09624`), the spatial contribution $|\kappa_3(A, B, s_x)|/\kappa_2(A,B)$ decays rapidly with ring distance $d = \min(x, N-x)$ (`0.023994 -> 0.003924 -> 0.000254 -> 0.000173 -> 8.57e-5` at $N=8$), keeping $\sum_x |\kappa_3|/\kappa_2$ (`0.027631 -> 0.028456 -> 0.028431`), `d1_logC` (`+0.027631 -> +0.028456 -> +0.028431`), and `d2_logC` (`-0.007435 -> -0.007252 -> -0.007101`) uniformly $O(1)$ in $N$.
+
+### 15.4 Strongest Wilson Volume Bound Under Stated Assumptions vs. Missing $(t_{\mathrm{phys}} \to \infty, a \to 0)$ Estimates
+
+Decomposing the extensive layer tilt as $S = \sum_{x \in \Lambda} S_x$:
+
+1. **Unconditional centering Cauchy–Schwarz bound (finite $V, M, \beta$):**
+   Since $\mathbb{E}_0[S]$ cancels identically and $\kappa_3(A,B,S) = \mathbb{E}_0[(\tilde{A}\tilde{B} - \kappa_2)\tilde{S}]$,
+   $$\left|\frac{d}{d\theta}\log C_M(0)\right| \le \frac{\sqrt{\mathrm{Var}_0(\tilde{A}\tilde{B})\,\mathrm{Var}_0(S)}}{\kappa_2(A,B)}, \qquad \left|\frac{d^2}{d\theta^2}\log C_M(0)\right| \le \frac{\sqrt{\mathrm{Var}_0(\tilde{A}\tilde{B})\,\mathrm{Var}_0(\tilde{S}^2)}}{\kappa_2(A,B)} + \left(\frac{d}{d\theta}\log C_M(0)\right)^2.$$
+   Whenever $\mathrm{Var}_0(S) = O(V)$ (bounded local 2-point variance) and $\mathrm{Var}_0(\tilde{S}^2) = O(V^2)$, this unconditionally improves the naive Kato/Schur bounds from $O(V) \to O(\sqrt{V})$ at 1st order and $O(V^2) \to O(V)$ at 2nd order (without 2-point variance clustering, $\mathrm{Var}_0(S) \le \|S - \mathbb{E}_0[S]\|_\infty^2 = O(V^2)$ reverts to $O(V)$).
+2. **Conditional $O(1)$-in-$V$ bound at fixed $(\beta, t_{\mathrm{phys}})$ under Assumption (CD):**
+   Assume **summable connected clustering (CD)** of the local cumulants normalized by $\kappa_2(A,B) = C_M(0)$ at fixed $(\beta, t_{\mathrm{phys}})$ uniformly in $V$:
+   $$\sum_{x \in \Lambda} \frac{|\kappa_3(A, B, S_x)|}{\kappa_2(A,B)} \le C_3(\beta, t_{\mathrm{phys}}) < \infty, \qquad \sum_{x, y \in \Lambda} \frac{|\kappa_4(A, B, S_x, S_y)|}{\kappa_2(A,B)} \le C_4(\beta, t_{\mathrm{phys}}) < \infty.$$
+   Then
+   $$\left|\frac{d}{d\theta}\log C_M(0)\right| \le C_3(\beta, t_{\mathrm{phys}}) = O_V(1), \qquad \left|\frac{d^2}{d\theta^2}\log C_M(0)\right| \le C_4(\beta, t_{\mathrm{phys}}) + C_3(\beta, t_{\mathrm{phys}})^2 = O_V(1).$$
+   **Regime status:** Valid **unconditionally at strong coupling** $\beta < \beta_{\mathrm{KM}}$ (via cluster/polymer expansion) and **conditional at general $\beta$** (where uniform summable clustering in $V$ is unproved).
+3. **Exact estimates still needed as $t_{\mathrm{phys}} \to \infty$ and $a(\beta) \to 0$:**
+   - **Signal-normalized clustering as $t_{\mathrm{phys}} \to \infty$:** Because $\kappa_2(A,B) = C_M(0)$ decays exponentially with $t_{\mathrm{phys}}$, keeping $C_3(\beta, t_{\mathrm{phys}})$ and $C_4(\beta, t_{\mathrm{phys}})$ uniform in $t_{\mathrm{phys}}$ requires the connected 3- and 4-point correlators with $S_x$ to decay at least as fast in $t_{\mathrm{phys}}$ as $C_M(0)$ itself and remain spatially summable uniformly in $t_{\mathrm{phys}}$.
+   - **Multi-layer $1/(2a)$ vs. $O(a^4)$ UV cancellation as $a \to 0$:** Replacing all $M = t_{\mathrm{phys}}/(2a(\beta))$ two-step transfers across $[0, t_{\mathrm{phys}}]$ (or converting a per-step shift to physical energy via $\frac{1}{2a(\beta)}$) introduces a $1/(2a(\beta))$ factor diverging exponentially in $\beta$. Continuum uniformity requires proving that the bare $O(1/\beta^2)$ (and $O(\beta)$ large-field) local defect $S_x$ cancels down to **$O(a(\beta)^4)$** inside the normalized cumulants.
+   - **No gap assumption / finite-time bound $\ne$ mass-gap proof:** A $V$-uniform bound on $\log(C_M(\theta)/C_M(0))$ at finite $t_{\mathrm{phys}}$ does **not** establish a mass gap; extracting a positive physical gap requires uniform exponential decay of $C_M(0)$ and taking $t_{\mathrm{phys}} \to \infty$, $a \to 0$ without assuming an *a priori* spectral gap.
+
+### 15.5 Independent Reproduction Check
+
+Ran a standalone verification script (`verify_sec15.py` in scratch, zero stray repo files) via `D:\glowww\.venv-train\Scripts\python.exe` (`exit 0`):
+- **Part (a):** Independently enumerated all $3072$ elements of $\mathbb{Z}_4^3 \rtimes O_h$ on the $192$ links of $4^3$; verified $|L_1|=16$, exact stabilizer factorization $\operatorname{Stab}(L_1) = (\mathbb{Z}_4 \times (2\mathbb{Z}_4)^2) \rtimes D_{4h}$ of order $16 \times 16 = 256$ and index $12$, plaquette plane touches `[32, 32, 0]` (`E++` imbalance `64`) vs. coset average `[64/3, 64/3, 64/3]` (`E++` imbalance `0.0e+00`), and exact $C_4$-model agreement with Rayleigh–Schrödinger analytic formulas and 5-point $O(h^4)$ finite differences (`< 1e-8`, matching saved JSON to `< 1e-5`), confirming $\|T_{\mathrm{ker}}^{(1)} - T_{\mathrm{src}}^{(1)}\| = 0$ and $T_{\mathrm{ker}}^{(2)} - T_{\mathrm{src}}^{(2)} = T_0 \odot \mathrm{Var}_{\mathrm{coset}}(S) \ge 0$ entrywise (`min = 0.0`, `max = 0.18`).
+- **Part (b):** SymPy symbolically verified $C_M(0) = \kappa_2(A,B)$, $C_M'(0) = \kappa_3(A,B,S)$, $C_M''(0) = \kappa_4(A,B,S,S)$, the $\log C_M$ derivative formulas, exact shift-invariance ($S \mapsto S - c$) eliminating $\mathbb{E}_0[S]$ for all $\theta$, cancellation of $+\mathrm{Var}_0(S)\kappa_2$ by $Z(\theta)$, and cancellation of $+2\,\mathrm{Cov}_0(A,S)\mathrm{Cov}_0(B,S)$ by $-E_\theta[\tilde{A}]E_\theta[\tilde{B}]$.
+- **Part (c):** Independently computed exact Kronecker-product cumulants for $N=1,2,3,4$ (confirming `d1_logC = +0.4139900385`, `d2_logC = -0.0968390416` identical to `1e-12` while $\mathbb{E}_0[S], \mathrm{Var}_0(S)$ scale as $O(N)$) and reproduced all $N=4,6,8$ coupled-ring metrics (`< 1e-12`) plus explicit pair-summed $\sum_{x,y} |\kappa_4(A,B,s_x,s_y)|/\kappa_2 = 0.006815 \to 0.006938 \to 0.006811 = O(1)$.
